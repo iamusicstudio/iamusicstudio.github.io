@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Robô Compositor IA · v7 · 2026-12-21 -->
+<!-- Robô Compositor IA · v9 · 2026-12-21 -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
@@ -73,13 +73,18 @@ textarea{resize:vertical;min-height:96px}
 .suno{margin-top:12px}
 .suno pre{white-space:pre-wrap;font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px;max-height:220px;overflow:auto;margin-top:8px}
 .cnt{font-size:11px;font-weight:700}
+.passo{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+.passo-t{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px}
+.passo-t span{width:24px;height:24px;border-radius:50%;background:#f59e0b;color:#1a1205;display:grid;place-items:center;font-size:12px;flex-shrink:0}
+.passo-t em{font-style:normal;flex:1}
+#estilo-txt{font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;min-height:120px;margin-top:8px}
 .toast{position:fixed;left:50%;top:76px;transform:translateX(-50%) translateY(-20px);opacity:0;transition:.25s;z-index:200;background:var(--card);box-shadow:0 6px 20px rgba(0,0,0,.15);border:1px solid var(--gold);color:var(--txt);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;max-width:90vw;text-align:center;pointer-events:none}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 .toast.err{border-color:var(--err)}
-.ov{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.7);display:none;align-items:flex-end;justify-content:center}
+.ov{position:fixed;left:0;right:0;top:0;bottom:0;height:100%;height:100dvh;z-index:100;background:rgba(0,0,0,.7);display:none;align-items:flex-end;justify-content:center}
 .ov.on{display:flex}
-.sheet{width:100%;max-width:640px;max-height:92vh;overflow:auto;background:var(--bg);border:1px solid var(--line);border-bottom:none;border-radius:22px 22px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom))}
-.sheet-h{display:flex;align-items:center;margin-bottom:12px}
+.sheet{width:100%;max-width:640px;max-height:86vh;max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;background:var(--bg);border:1px solid var(--line);border-bottom:none;border-radius:22px 22px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom))}
+.sheet-h{display:flex;align-items:center;margin:-18px -16px 12px;padding:14px 16px 10px;position:sticky;top:-18px;z-index:3;background:var(--bg);border-bottom:1px solid var(--line);border-radius:22px 22px 0 0}
 .sheet-h b{flex:1;font-size:17px}
 .x{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:16px}
 .steps{counter-reset:s;list-style:none;margin:10px 0}
@@ -279,7 +284,7 @@ function pedirAjuda(){
     "IA conectada: "+(chave()?"sim":"não")+"\n"+
     "Modelo: "+modelo()+"\n"+
     "Aparelho: "+aparelho+" · "+nav+"\n"+
-    "Versão: v7\n"+
+    "Versão: v9\n"+
     (_ultimoErro?"Último erro: "+_ultimoErro:"");
   window.open("https://wa.me/"+SUPORTE_WHATS+"?text="+encodeURIComponent(msg),"_blank");
 }
@@ -345,8 +350,8 @@ try{Object.assign(sel,JSON.parse(localStorage.getItem("rc_sel")||"{}"));}catch(e
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 let _tt;function toast(m,tipo){if(tipo==="err")_ultimoErro=m;const t=$("toast");t.textContent=m;t.className="toast on"+(tipo==="err"?" err":"");clearTimeout(_tt);_tt=setTimeout(()=>t.className="toast",3200);}
-function abrirOv(id){$(id).classList.add("on");}
-function fecharOv(id){$(id).classList.remove("on");}
+function abrirOv(id){const o=$(id);o.classList.add("on");const sh=o.querySelector(".sheet");if(sh)sh.scrollTop=0;document.body.style.overflow="hidden";}
+function fecharOv(id){$(id).classList.remove("on");if(!document.querySelector(".ov.on"))document.body.style.overflow="";}
 function salvarSel(){localStorage.setItem("rc_sel",JSON.stringify(sel));}
 function chips(el,lista,chave,multi){
   $(el).innerHTML=lista.map(x=>{const v=x.id!==undefined?x.id:x.l;const on=multi?sel[chave].includes(v):sel[chave]===v;
@@ -437,6 +442,17 @@ function estiloSuno(){
   return s.length>1000?s.slice(0,997)+"...":s;
 }
 
+const OCASIAO_EN={aniv:"birthday song, celebration",casa:"wedding song, love celebration",maes:"tribute to mother, heartfelt gratitude",dec:"love declaration, romantic serenade",hom:"tribute song, heartfelt homage",jingle:"advertising jingle, brand name hook"};
+function estiloFinal(tagsIA,ocasiao){
+  const base=estiloSuno().split(",").map(x=>x.trim());
+  const oc=(OCASIAO_EN[ocasiao]||"").split(",").map(x=>x.trim());
+  const ia=String(tagsIA||"").split(",").map(x=>x.trim()).filter(x=>x&&x.length<60);
+  const vistos=new Set(),out=[];
+  [...base.slice(0,3),...oc,...base.slice(3),...ia].forEach(t=>{const k=t.toLowerCase();if(t&&!vistos.has(k)){vistos.add(k);out.push(t);}});
+  let s=out.join(", ");while(s.length>1000){out.pop();s=out.join(", ");}
+  return s;
+}
+
 // ══════════ GERAR ══════════
 async function gerar(){
   if(!chave()){abrirCfg();toast("Conecte a sua IA grátis primeiro","err");return;}
@@ -492,7 +508,7 @@ RESPOSTA: somente JSON válido, sem markdown:
     secs.forEach(k=>{if(/^Refrão \d/.test(k)&&p.sections["Refrão"])p.sections[k]=p.sections["Refrão"];});
     const struct=secs.filter(s=>typeof p.sections[s]==="string").concat(Object.keys(p.sections).filter(s=>!secs.includes(s)));
     atual={id:Date.now(),title:p.title||titulo||"Sem título",subtitle:p.subtitle||"",key:p.key||"",chords:p.chords||"",
-      sections:p.sections,struct,suno_style:(()=>{const a=String(p.suno_style||""),b=estiloSuno();return (a.length>=250?a:b).slice(0,1000);})(),
+      sections:p.sections,struct,suno_style:estiloFinal(p.suno_style,ocAtivo()),ocasiao:ocAtivo(),
       genero:g.l,clima:c.l,voz:vozL,bpm:sel.ritmo,data:new Date().toLocaleDateString("pt-BR")};
     guardar(atual);render();toast("🎵 Letra pronta!");
     setTimeout(()=>$("res").scrollIntoView({behavior:"smooth"}),100);
@@ -531,12 +547,21 @@ function render(){
      <div class="rw" id="rw-${sid(s)}"><textarea id="rwt-${sid(s)}" placeholder="O que você quer mudar? Ex.: mais alegre, citar o nome Ana, rima mais forte..."></textarea>
        <button class="btn gold sm" style="margin-top:6px" onclick="reescrever('${esc(s)}',this)">🔄 Reescrever esta parte</button></div>
      <div id="alt-${sid(s)}"></div></div>`).join("")}
-  <div class="card suno"><div class="row"><b style="flex:1">🎤 Para o Suno</b></div>
-    <div class="hint">No Suno, use o modo <b>Custom</b> (Personalizado): cole a letra em <b>Lyrics</b> e o estilo em <b>Style of Music</b>.</div>
-    <div class="row" style="margin-top:10px"><button class="btn gold" onclick="copiar(letraSuno(),'Letra copiada! Cole em Lyrics no Suno')">📋 Copiar letra</button>
-      <button class="btn" onclick="copiar(atual.suno_style,'Estilo copiado! Cole em Style of Music')">🎨 Copiar estilo</button></div>
-    <div class="row" style="margin-top:10px"><b style="font-size:12px;flex:1">Style of Music</b><span class="cnt" style="color:${atual.suno_style.length>1000?"var(--err)":"var(--ok)"}">${atual.suno_style.length}/1000</span></div>
-    <pre>${esc(atual.suno_style)}</pre>
+  <div class="card suno"><div class="row"><b style="flex:1;font-size:16px">🎤 Levar para o Suno</b></div>
+    <div class="hint">No Suno, toque em <b>Create</b> e ative o modo <b>Custom</b> (Personalizado). Depois copie e cole cada campo:</div>
+    <div class="passo"><div class="passo-t"><span>1</span><em>Título → campo <b>Title</b></em><button class="btn sm" onclick="copiar(atual.title,'Título copiado!')">📋 Copiar</button></div>
+      <div class="hint" style="font-size:14px;color:var(--txt)">${esc(atual.title)}</div></div>
+    <div class="passo"><div class="passo-t"><span>2</span><em>Letra → campo <b>Lyrics</b></em><button class="btn sm gold" onclick="copiar(letraSuno(),'Letra copiada! Cole em Lyrics')">📋 Copiar</button></div>
+      <div class="hint">Já vai com as marcações [Intro], [Verse], [Chorus] que o Suno entende.</div></div>
+    <div class="passo"><div class="passo-t"><span>3</span><em>Estilo → campo <b>Style of Music</b></em><button class="btn sm gold" onclick="copiar(atual.suno_style,'Estilo copiado! Cole em Style of Music')">📋 Copiar</button></div>
+      <div class="hint">Montado com o que você escolheu: estilo, clima, voz, timbre, ritmo, instrumentos${atual.ocasiao?" e a ocasião":""}.</div>
+      <textarea id="estilo-txt" ${atual.demo?"readonly":""} onchange="editarEstilo(this.value)">${esc(atual.suno_style)}</textarea>
+      <div class="row"><span class="hint" style="flex:1;margin:0">Pode editar o texto direto, se quiser.</span><span class="cnt" style="color:${atual.suno_style.length>1000?"var(--err)":"var(--ok)"}">${atual.suno_style.length}/1000</span></div>
+      ${atual.demo?"":`<div class="lbl">➕ Quer mudar algo no som? Escreva em português</div>
+      <textarea id="estilo-pedido" style="min-height:60px;font-size:14px" placeholder="Ex.: mais animado, com sanfona, voz mais grave, final com aplausos, clima de festa junina..."></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn gold sm" onclick="ajustarEstilo(this)">✨ Ajustar o estilo</button>
+        ${atual.suno_style_orig&&atual.suno_style_orig!==atual.suno_style?`<button class="btn sm" onclick="restaurarEstilo()">↩️ Voltar ao original</button>`:""}</div>`}
+    </div>
     ${atual.demo?"":`<div class="lbl">🔗 Link da música no Suno (depois de gerar)</div>
     <div class="row" style="flex-wrap:nowrap"><input type="text" id="suno-link" value="${esc(atual.suno_link||"")}" placeholder="Cole aqui o link da música" style="font-size:14px">
       <button class="btn sm" onclick="salvarLink()">Salvar</button></div>
@@ -596,6 +621,25 @@ function ehRepeticao(s){return /^Refrão \d/.test(s);}
 function syncRefrao(l){l=l||atual;if(!l||!l.sections["Refrão"])return;l.struct.forEach(k=>{if(ehRepeticao(k))l.sections[k]=l.sections["Refrão"];});}
 function marcarHist(){atual.hist=(atual.hist||[]);atual.hist.push({title:atual.title,sections:JSON.parse(JSON.stringify(atual.sections))});if(atual.hist.length>10)atual.hist.shift();}
 function desfazer(){if(!atual.hist||!atual.hist.length)return;const h=atual.hist.pop();atual.title=h.title;atual.sections=h.sections;guardar(atual);render();toast("↩️ Voltou para a versão anterior");}
+function editarEstilo(v){v=String(v||"").trim().slice(0,1000);if(!v)return;if(!atual.suno_style_orig)atual.suno_style_orig=atual.suno_style;atual.suno_style=v;guardar(atual);render();toast("✅ Estilo atualizado");}
+function restaurarEstilo(){if(!atual.suno_style_orig)return;atual.suno_style=atual.suno_style_orig;delete atual.suno_style_orig;guardar(atual);render();toast("↩️ Estilo original de volta");}
+async function ajustarEstilo(btn){
+  const pedido=$("estilo-pedido").value.trim();
+  if(!pedido){toast("Escreva o que você quer mudar no som","err");return;}
+  btn.disabled=true;btn.textContent="✨ Ajustando…";
+  try{
+    const p=lerJSON(await ia(`Você é especialista em escrever o campo "Style of Music" do Suno AI.
+ESTILO ATUAL: ${atual.suno_style}
+PEDIDO DO USUÁRIO (em português): ${pedido}
+Reescreva o estilo aplicando o pedido. Regras: em inglês; tags curtas separadas por vírgula, sem frases; coloque as mudanças pedidas entre as primeiras tags; mantenha o gênero, a voz e o resto do estilo atual, a não ser que o pedido mude isso; entre 300 e 900 caracteres; nada de nomes de artistas reais.
+Retorne SOMENTE o JSON {"suno_style":"..."}`,800));
+    const novo=String(p.suno_style||"").trim();
+    if(novo.length<40)throw new Error("a IA não devolveu o estilo");
+    if(!atual.suno_style_orig)atual.suno_style_orig=atual.suno_style;
+    atual.suno_style=novo.slice(0,1000);guardar(atual);render();toast("✨ Estilo ajustado! Copie de novo no passo 3");
+    setTimeout(()=>$("estilo-txt").scrollIntoView({behavior:"smooth",block:"center"}),80);
+  }catch(e){toast("Erro: "+traduzErro(e.message),"err");btn.disabled=false;btn.textContent="✨ Ajustar o estilo";}
+}
 function salvarLink(){const v=$("suno-link").value.trim();if(v&&!/^https?:\/\//i.test(v)){toast("Cole o link completo, começando com https://","err");return;}atual.suno_link=v;guardar(atual);render();toast(v?"✅ Link salvo":"Link removido");}
 function salvarBackup(){if(!letras.length){toast("Nenhuma letra para salvar","err");return;}
   const d=new Date().toISOString().slice(0,10);
@@ -643,6 +687,7 @@ function abrirOcasiao(id){ocAtual=OCASIOES.find(o=>o.id===id);if(!ocAtual)return
   $("oc-tit").textContent=ocAtual.i+" "+ocAtual.l;
   $("oc-campos").innerHTML=ocAtual.campos.map(([k,l,x])=>`<div class="fq"><label for="oc-${k}">${esc(l)}</label>${x===1?`<textarea id="oc-${k}"></textarea>`:`<input type="text" id="oc-${k}" ${typeof x==="string"?`placeholder="${esc(x)}"`:""}>`}</div>`).join("");
   abrirOv("ov-oc");}
+function ocAtivo(){return ocAtual&&$("ideia").value.startsWith("Música para a ocasião: "+ocAtual.l)?ocAtual.id:"";}
 function montarHistoria(){if(!ocAtual)return;
   const linhas=ocAtual.campos.map(([k,l])=>{const v=($("oc-"+k).value||"").trim();return v?`${l.replace(/\s*\(opcional\)/,"").replace(/\?$/,"")}: ${v}`:"";}).filter(Boolean);
   if(linhas.length<2){toast("Responda pelo menos 2 perguntas","err");return;}
