@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Robô Compositor IA · v27 · 2026-12-22 -->
+<!-- Robô Compositor IA · v28 · 2026-12-22 -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
@@ -396,7 +396,7 @@ function pedirAjuda(){
     "IA conectada: "+(chave()?"sim":"não")+"\n"+
     "Modelo: "+modelo()+"\n"+
     "Aparelho: "+aparelho+" · "+nav+"\n"+
-    "Versão: v27\n"+
+    "Versão: v28\n"+
     (_ultimoErro?"Último erro: "+_ultimoErro:"");
   window.open("https://wa.me/"+SUPORTE_WHATS+"?text="+encodeURIComponent(msg),"_blank");
 }
@@ -663,7 +663,7 @@ function estiloSuno(){
   const it=introDe(sel.intro);
   const partes=[g.en,c.en,voz,bpm+" BPM",g.ins,ex.join(", "),it?it.en.toLowerCase():"",din,g.pr,"brazilian portuguese lyrics, clear vocals, professional studio quality, radio-ready mix"];
   let s=[...new Set(partes.filter(Boolean).join(", ").split(",").map(x=>x.trim()).filter(Boolean))].join(", ");
-  return s.length>1000?s.slice(0,997)+"...":s;
+  return s;
 }
 
 // estilo "limpo" para o Suno: sem acentos, sem # e sem símbolos que travam
@@ -675,7 +675,7 @@ function estiloFinal(tagsIA,ocasiao){
   const ia=String(tagsIA||"").split(",").map(x=>x.trim()).filter(x=>x&&x.length<60&&!/nasal|autotune heavy|distort/i.test(x));
   const vistos=new Set(),out=[];
   [...base.slice(0,3),...oc,...base.slice(3),...ia].forEach(t=>{const k=t.toLowerCase();if(t&&!vistos.has(k)){vistos.add(k);out.push(t);}});
-  let s=limparEstilo(out.join(", "));while(s.length>1000){out.pop();s=limparEstilo(out.join(", "));}
+  let s=limparEstilo(out.join(", "));
   return s;
 }
 
@@ -850,7 +850,7 @@ function render(){
        ${edit||atual.demo?"":`<button class="btn sm" onclick="editarParte('${esc(s)}')">✍️ Editar</button>`}</div>${corpo}</div>`;
     return `<div class="sec" id="${sid(s)}"><div class="sec-h"><b>${esc(s)}</b>
      ${edit?"":`<button class="btn sm" onclick="editarParte('${esc(s)}')">✍️ Editar</button>`}
-     ${/^Refrão/.test(s)&&!edit?`<button class="btn sm" onclick="novosRefroes('${esc(s)}',this)">🎯 3 novos</button>`:""}
+     ${!edit?`<button class="btn sm" onclick="novosRefroes('${esc(s)}',this)">🎯 3 novos</button>`:""}
      ${edit?"":`<button class="btn sm" onclick="document.getElementById('rw-${sid(s)}').classList.toggle('on')">🤖 IA</button>`}</div>
      ${corpo}
      <div class="rw" id="rw-${sid(s)}"><textarea id="rwt-${sid(s)}" placeholder="O que você quer mudar? Ex.: mais alegre, citar o nome Ana, rima mais forte..."></textarea>
@@ -865,7 +865,7 @@ function render(){
     <div class="passo"><div class="passo-t"><span>3</span><em>Estilo → campo <b>Style of Music</b></em><button class="btn sm gold" onclick="copiar(atual.suno_style,'Estilo copiado! Cole em Style of Music')">📋 Copiar</button></div>
       <div class="hint">Montado com o que você escolheu: estilo, clima, voz, timbre, ritmo, instrumentos${atual.ocasiao?" e a ocasião":""}. Deixe o campo <b>Exclude Styles</b> do Suno vazio.</div>
       <textarea id="estilo-txt" ${atual.demo?"readonly":""} onchange="editarEstilo(this.value)">${esc(atual.suno_style)}</textarea>
-      <div class="row"><span class="hint" style="flex:1;margin:0">Pode editar o texto direto, se quiser.</span><span class="cnt" style="color:${atual.suno_style.length>1000?"var(--err)":"var(--ok)"}">${atual.suno_style.length}/1000</span></div>
+      <div class="row"><span class="hint" style="flex:1;margin:0">Pode editar o texto direto, se quiser.</span><span class="cnt" style="color:var(--mut)">${atual.suno_style.length} caracteres</span></div>
       ${atual.demo?"":`<div class="lbl">➕ Quer mudar algo no som? Escreva em português</div>
       <textarea id="estilo-pedido" style="min-height:60px;font-size:14px" placeholder="Ex.: mais animado, com sanfona, voz mais grave, final com aplausos, clima de festa junina..."></textarea>
       <div class="row" style="margin-top:8px"><button class="btn gold sm" onclick="ajustarEstilo(this)">✨ Ajustar o estilo</button>
@@ -893,22 +893,41 @@ function copiar(t,msg){(navigator.clipboard?navigator.clipboard.writeText(t):Pro
 function novaLetra(){window._edParte=null;window._edTitulo=false;atual=null;render();window.scrollTo({top:0,behavior:"smooth"});}
 async function novosRefroes(sec,btn){
   if(atual.demo){abrirCfg();toast("Conecte a sua IA para usar este botão","err");return;}
+  const ehRef=/^Refrão/.test(sec);
   btn.disabled=true;btn.textContent="✨ Criando…";
   try{
-    const p=lerJSON(await ia(`Você é um dos maiores compositores de hits do Brasil. Crie 3 NOVOS REFRÕES, bem diferentes entre si (imagem, rima e gancho diferentes), para a música "${atual.title}" (${atual.genero}, ${atual.clima}, voz ${atual.voz}).
+    const atualTxt=atual.sections[sec]||"", nLin=atualTxt.split("\n").filter(x=>x.trim()).length||4;
+    const ordem=atual.struct.filter(x=>x!=="Introdução"&&!ehRepeticao(x));
+    const i=ordem.indexOf(sec), antes=i>0?ordem[i-1]:"", depois=i>=0&&i<ordem.length-1?ordem[i+1]:"";
+    const papel=/^Verso 1/.test(sec)?"apresenta as pessoas e a situação (abre a história)"
+      :/^Verso 2/.test(sec)?"avança a história sem repetir ideias do Verso 1"
+      :/^Verso Final/.test(sec)?"fecha a história com a mensagem principal"
+      :/^Verso/.test(sec)?"traz uma lembrança ou uma virada nova"
+      :/^Pré/.test(sec)?"aumenta a emoção e prepara a volta do refrão"
+      :/^(Ponte|Bridge)/.test(sec)?"é a virada final antes do último refrão":"continua a história";
+    const pedido=ehRef?`Crie 3 NOVOS REFRÕES, bem diferentes entre si (imagem, rima e gancho diferentes), para a música "${atual.title}" (${atual.genero}, ${atual.clima}, voz ${atual.voz}).
 LETRA COMPLETA PARA CONTEXTO: ${JSON.stringify(atual.sections)}
-REFRÃO ATUAL (não repita): ${atual.sections[sec]}
+REFRÃO ATUAL (não repita): ${atualTxt}
 Regras: 1 frase central que gruda; rima AABB ou ABAB; linguagem natural e cantável; 4 a 8 linhas; cenas concretas.
-Retorne SOMENTE o JSON {"opcoes":["refrão 1 com \\n","refrão 2","refrão 3"]}`,1500));
+Retorne SOMENTE o JSON {"opcoes":["refrão 1 com \\n","refrão 2","refrão 3"]}`
+    :`Crie 3 NOVAS VERSÕES da parte "${sec}" da música "${atual.title}" (${atual.genero}, ${atual.clima}, voz ${atual.voz}), bem diferentes entre si (imagens, rimas e jeito de contar diferentes).
+LETRA COMPLETA PARA CONTEXTO: ${JSON.stringify(atual.sections)}
+"${sec}" ATUAL (não repita frases dela): ${atualTxt}
+Papel desta parte: ${papel}.${antes?` Ela vem depois de "${antes}"`:""}${depois?` e antes de "${depois}"`:""} — a história precisa continuar fazendo sentido com as partes vizinhas, sem repetir ideias delas.
+Regras: exatamente ${nLin} linhas, métrica parecida com a atual; rima AABB ou ABAB; linguagem de família, simples e cantável, sem gírias nem palavrão; use os nomes e detalhes reais da letra; cenas concretas; NÃO mexa no refrão.
+Retorne SOMENTE o JSON {"opcoes":["versão 1 com \\n","versão 2","versão 3"]}`;
+    const p=lerJSON(await ia("Você é um dos maiores compositores de hits do Brasil. "+pedido,1500));
     const ops=(p.opcoes||[]).filter(x=>typeof x==="string"&&x.trim()).slice(0,3);
     if(!ops.length)throw new Error("a IA não devolveu opções");
     const id="alt-s"+atual.struct.indexOf(sec);
-    $(id).innerHTML=`<div class="alt"><div class="ot">ESCOLHA UM DOS ${ops.length} REFRÕES</div>${ops.map((o,k)=>`<pre>${esc(o)}</pre><button class="btn gold sm" onclick="usarRefrao('${esc(sec)}',${k})">✅ Usar opção ${k+1}</button><hr style="border:none;border-top:1px dashed var(--line);margin:10px 0">`).join("")}<button class="btn sm" onclick="document.getElementById('${id}').innerHTML=''">🗑 Descartar</button></div>`;
+    const tit=ehRef?`ESCOLHA UM DOS ${ops.length} REFRÕES`:`ESCOLHA UMA DAS ${ops.length} VERSÕES DO ${sec.toUpperCase()}`;
+    $(id).innerHTML=`<div class="alt"><div class="ot">${esc(tit)}</div>${ops.map((o,k)=>`<pre>${esc(o)}</pre><button class="btn gold sm" onclick="usarRefrao('${esc(sec)}',${k})">✅ Usar opção ${k+1}</button><hr style="border:none;border-top:1px dashed var(--line);margin:10px 0">`).join("")}<button class="btn sm" onclick="document.getElementById('${id}').innerHTML=''">🗑 Descartar</button></div>`;
     $(id).dataset.ops=JSON.stringify(ops);
+    $(id).scrollIntoView({behavior:"smooth",block:"nearest"});
   }catch(e){toast("Erro: "+traduzErro(e.message),"err");}
   finally{btn.disabled=false;btn.textContent="🎯 3 novos";}
 }
-function usarRefrao(sec,k){const id="alt-s"+atual.struct.indexOf(sec);const ops=JSON.parse($(id).dataset.ops||"[]");if(!ops[k])return;marcarHist();atual.sections[ehRepeticao(sec)?"Refrão":sec]=ops[k];syncRefrao();guardar(atual);render();toast("✅ Refrão trocado");}
+function usarRefrao(sec,k){const id="alt-s"+atual.struct.indexOf(sec);const ops=JSON.parse($(id).dataset.ops||"[]");if(!ops[k])return;marcarHist();atual.sections[ehRepeticao(sec)?"Refrão":sec]=ops[k];syncRefrao();guardar(atual);render();toast(/^Refrão/.test(sec)?"✅ Refrão trocado":"✅ "+sec+" trocado");}
 async function reescrever(sec,btn){
   if(atual.demo){abrirCfg();toast("Conecte a sua IA para usar este botão","err");return;}
   const id="s"+atual.struct.indexOf(sec), pedido=$("rwt-"+id).value.trim();
@@ -961,7 +980,7 @@ ${estiloGemini()}
 Use EXATAMENTE a letra abaixo, na ordem das partes, sem mudar as palavras:
 
 ${letraSuno()}`;}
-function editarEstilo(v){v=limparEstilo(v).slice(0,1000);if(!v)return;if(!atual.suno_style_orig)atual.suno_style_orig=atual.suno_style;atual.suno_style=v;guardar(atual);render();toast("✅ Estilo atualizado");}
+function editarEstilo(v){v=limparEstilo(v);if(!v)return;if(!atual.suno_style_orig)atual.suno_style_orig=atual.suno_style;atual.suno_style=v;guardar(atual);render();toast("✅ Estilo atualizado");}
 function restaurarEstilo(){if(!atual.suno_style_orig)return;atual.suno_style=atual.suno_style_orig;delete atual.suno_style_orig;guardar(atual);render();toast("↩️ Estilo original de volta");}
 async function ajustarEstilo(btn){
   const pedido=$("estilo-pedido").value.trim();
@@ -976,7 +995,7 @@ Retorne SOMENTE o JSON {"suno_style":"..."}`,800));
     const novo=String(p.suno_style||"").trim();
     if(novo.length<40)throw new Error("a IA não devolveu o estilo");
     if(!atual.suno_style_orig)atual.suno_style_orig=atual.suno_style;
-    atual.suno_style=limparEstilo(novo).slice(0,1000);guardar(atual);render();toast("✨ Estilo ajustado! Copie de novo no passo 3");
+    atual.suno_style=limparEstilo(novo);guardar(atual);render();toast("✨ Estilo ajustado! Copie de novo no passo 3");
     setTimeout(()=>$("estilo-txt").scrollIntoView({behavior:"smooth",block:"center"}),80);
   }catch(e){toast("Erro: "+traduzErro(e.message),"err");btn.disabled=false;btn.textContent="✨ Ajustar o estilo";}
 }
