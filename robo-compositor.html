@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Robô Compositor IA · v5 · 2026-12-21 -->
+<!-- Robô Compositor IA · v6 · 2026-12-21 -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
@@ -242,7 +242,7 @@ a{color:var(--org)}
   <div class="hint" style="font-size:14px">Digite o seu código de acesso</div>
   <input type="text" id="gate-cod" placeholder="CÓDIGO" autocomplete="off" onkeydown="if(event.key==='Enter')entrar()">
   <button class="btn gold" style="width:100%;margin-top:10px;padding:14px;font-size:16px" onclick="entrar()">Entrar</button>
-  <div class="hint" style="margin-top:14px">O código está na <b>área de membros</b> do curso, junto com o link do robô.</div>
+  <div class="hint" style="margin-top:14px">O código de acesso está na <b>primeira aula</b> do curso.</div>
   <button class="btn sm" style="margin-top:14px" onclick="pedirAjuda()">💬 Não encontrei o código</button>
 </div></div>
 
@@ -280,7 +280,7 @@ function pedirAjuda(){
     "IA conectada: "+(chave()?"sim":"não")+"\n"+
     "Modelo: "+modelo()+"\n"+
     "Aparelho: "+aparelho+" · "+nav+"\n"+
-    "Versão: v5\n"+
+    "Versão: v6\n"+
     (_ultimoErro?"Último erro: "+_ultimoErro:"");
   window.open("https://wa.me/"+SUPORTE_WHATS+"?text="+encodeURIComponent(msg),"_blank");
 }
@@ -323,16 +323,16 @@ const TIMBRES=[
 ];
 const RITMOS=[{id:"70",l:"Lento"},{id:"90",l:"Moderado"},{id:"110",l:"Animado"},{id:"130",l:"Rápido"}];
 const TAMANHOS={
- curta:{l:"Curta (~2 min)",secs:["Verso 1","Refrão","Verso 2","Refrão Final"],nota:"Estrutura enxuta, seções de 4 linhas."},
- normal:{l:"Normal (~3 min)",secs:["Intro","Verso 1","Pré-Refrão","Refrão","Verso 2","Bridge","Refrão Final"],nota:"Padrão de rádio, seções de 4 a 8 linhas."},
- longa:{l:"Longa (~4 min)",secs:["Intro","Verso 1","Pré-Refrão","Refrão","Verso 2","Pré-Refrão 2","Refrão 2","Bridge","Refrão Final","Outro"],nota:"Música elaborada, seções de 6 a 8 linhas."},
+ curta:{l:"Curta (~2 min)",secs:["Introdução","Verso 1","Refrão","Verso 2","Refrão 2"],nota:"Estrutura enxuta, seções de 4 linhas."},
+ normal:{l:"Normal (~3 min)",secs:["Introdução","Verso 1","Verso 2","Refrão","Verso 3","Pré-Refrão","Refrão 2","Verso Final"],nota:"Seções de 4 a 8 linhas."},
+ longa:{l:"Longa (~4 min)",secs:["Introdução","Verso 1","Verso 2","Refrão","Verso 3","Pré-Refrão","Refrão 2","Ponte","Refrão 3","Verso Final"],nota:"Música elaborada, seções de 6 a 8 linhas."},
 };
 const EXTRAS=[
  {l:"Violão",en:"fingerpicked acoustic guitar"},{l:"Sanfona",en:"accordion"},{l:"Piano",en:"grand piano"},
  {l:"Guitarra",en:"electric guitar"},{l:"Grave pesado",en:"heavy sub bass"},{l:"Coral",en:"choir, backing vocals"},
  {l:"Dupla (2 vozes)",en:"vocal duet, two voices harmony"},{l:"Saxofone",en:"saxophone"},{l:"Cordas",en:"string section"},
 ];
-const SUNO_TAG={"Intro":"[Intro]","Verso 1":"[Verse 1]","Verso 2":"[Verse 2]","Pré-Refrão":"[Pre-Chorus]","Pré-Refrão 2":"[Pre-Chorus]","Refrão":"[Chorus]","Refrão 2":"[Chorus]","Refrão Final":"[Final Chorus]","Bridge":"[Bridge]","Outro":"[Outro]"};
+const SUNO_TAG={"Introdução":"[Intro]","Intro":"[Intro]","Verso 1":"[Verse 1]","Verso 2":"[Verse 2]","Verso 3":"[Verse 3]","Verso Final":"[Final Verse]","Pré-Refrão":"[Pre-Chorus]","Pré-Refrão 2":"[Pre-Chorus]","Refrão":"[Chorus]","Refrão 2":"[Chorus]","Refrão 3":"[Final Chorus]","Refrão Final":"[Final Chorus]","Ponte":"[Bridge]","Bridge":"[Bridge]","Outro":"[Outro]"};
 
 // ══════════ ESTADO ══════════
 let modo="ideia", sel={genero:"sertanejo",clima:"romantico",voz:"m",timbre:"",ritmo:"90",tam:"normal",extras:[]};
@@ -474,7 +474,7 @@ REGRAS DE OURO
 • Conte uma história com um conflito interno (medo, orgulho, dúvida, saudade) — o ouvinte precisa pensar "isso sou eu".
 • Se o usuário deu nomes, datas, lugares ou detalhes reais, USE-OS na letra de forma natural.
 • Mostre a emoção com cenas concretas, não com frases genéricas.
-• Verso 1 apresenta, Verso 2 aprofunda (nunca repete a mesma ideia), Pré-refrão admite, Refrão é o gancho simples que qualquer um canta na primeira vez, Bridge é a virada, Refrão Final muda 1 ou 2 linhas.
+• Siga EXATAMENTE a ordem das seções pedida. Introdução: 2 a 4 linhas que abrem o clima (pode ser falada ou cantada). Verso 1 apresenta a história; Verso 2 avança (nunca repete a mesma ideia); Refrão é o gancho simples que qualquer um canta na primeira vez; Verso 3 traz uma lembrança ou virada nova; Pré-Refrão aumenta a emoção e prepara a volta do refrão; Refrão 2 repete o refrão mudando 1 ou 2 linhas para mostrar evolução; Ponte (se houver) é a virada final; Verso Final fecha a história com a mensagem principal.
 • RIMA: toda seção com esquema AABB ou ABAB, sem verso solto. Versos da mesma seção com número de sílabas parecido (±2).
 • Zero verso de enchimento.
 
