@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Robô Compositor IA · v9 · 2026-12-21 -->
+<!-- Robô Compositor IA · v10 · 2026-12-21 -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
@@ -284,7 +284,7 @@ function pedirAjuda(){
     "IA conectada: "+(chave()?"sim":"não")+"\n"+
     "Modelo: "+modelo()+"\n"+
     "Aparelho: "+aparelho+" · "+nav+"\n"+
-    "Versão: v9\n"+
+    "Versão: v10\n"+
     (_ultimoErro?"Último erro: "+_ultimoErro:"");
   window.open("https://wa.me/"+SUPORTE_WHATS+"?text="+encodeURIComponent(msg),"_blank");
 }
@@ -562,10 +562,20 @@ function render(){
       <div class="row" style="margin-top:8px"><button class="btn gold sm" onclick="ajustarEstilo(this)">✨ Ajustar o estilo</button>
         ${atual.suno_style_orig&&atual.suno_style_orig!==atual.suno_style?`<button class="btn sm" onclick="restaurarEstilo()">↩️ Voltar ao original</button>`:""}</div>`}
     </div>
-    ${atual.demo?"":`<div class="lbl">🔗 Link da música no Suno (depois de gerar)</div>
+    </div>
+  <div class="card suno"><div class="row"><b style="flex:1;font-size:16px">✨ Criar no Gemini (opção gratuita)</b></div>
+    <div class="hint">Abra o app do <b>Gemini</b>, toque em <b>Ferramentas</b> (ou no <b>+</b>) e escolha <b>Música</b> / <b>Criar música</b>. Depois cole o texto abaixo.</div>
+    <div class="passo"><div class="passo-t"><span>1</span><em>Tudo de uma vez (estilo + letra)</em><button class="btn sm gold" onclick="copiar(textoGemini(),'Copiado! Cole no Gemini, em Criar música')">📋 Copiar</button></div>
+      <textarea readonly style="font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;min-height:120px;margin-top:8px">${esc(textoGemini())}</textarea>
+      <div class="hint">O Gemini tem uma caixa só: este texto já leva o estilo e a letra juntos. Se você ajustar o estilo no Suno acima, este texto muda junto.</div></div>
+    <div class="row" style="margin-top:8px"><button class="btn sm" onclick="copiar(estiloGemini(),'Estilo para o Gemini copiado!')">🎨 Copiar só o estilo</button><button class="btn sm" onclick="copiar(letraSuno(),'Letra copiada!')">📝 Copiar só a letra</button></div>
+    <div class="hint" style="margin-top:10px">ℹ️ No plano gratuito do Gemini as músicas costumam ser mais curtas e há limite por dia; nos planos pagos do Google, as músicas podem ser mais longas.</div>
+  </div>
+  <div class="card suno" style="${atual.demo?"display:none":""}">
+    ${atual.demo?"":`<div class="lbl" style="margin-top:0">🔗 Link da música pronta (Suno ou Gemini)</div>
     <div class="row" style="flex-wrap:nowrap"><input type="text" id="suno-link" value="${esc(atual.suno_link||"")}" placeholder="Cole aqui o link da música" style="font-size:14px">
       <button class="btn sm" onclick="salvarLink()">Salvar</button></div>
-    ${atual.suno_link?`<a class="btn gold" style="display:block;text-align:center;margin-top:8px;text-decoration:none" href="${esc(atual.suno_link)}" target="_blank" rel="noopener">▶️ Ouvir no Suno</a>`:""}`}</div>
+    ${atual.suno_link?`<a class="btn gold" style="display:block;text-align:center;margin-top:8px;text-decoration:none" href="${esc(atual.suno_link)}" target="_blank" rel="noopener">▶️ Ouvir a música</a>`:""}`}</div>
   <div class="row" style="margin-top:12px"><button class="btn gold" onclick="enviarWhats()">📲 Enviar letra no WhatsApp</button><button class="btn" onclick="baixarTxt(atual)">⬇️ Baixar .txt</button><button class="btn" onclick="novaLetra()">➕ Nova letra</button></div>`;
   if(!atual.demo)mostrarBannerInstalar();
 }
@@ -621,6 +631,16 @@ function ehRepeticao(s){return /^Refrão \d/.test(s);}
 function syncRefrao(l){l=l||atual;if(!l||!l.sections["Refrão"])return;l.struct.forEach(k=>{if(ehRepeticao(k))l.sections[k]=l.sections["Refrão"];});}
 function marcarHist(){atual.hist=(atual.hist||[]);atual.hist.push({title:atual.title,sections:JSON.parse(JSON.stringify(atual.sections))});if(atual.hist.length>10)atual.hist.shift();}
 function desfazer(){if(!atual.hist||!atual.hist.length)return;const h=atual.hist.pop();atual.title=h.title;atual.sections=h.sections;guardar(atual);render();toast("↩️ Voltou para a versão anterior");}
+function estiloGemini(){
+  const l=atual, ocs={aniv:"aniversário",casa:"casamento",maes:"homenagem para mãe",dec:"declaração de amor",hom:"homenagem",jingle:"jingle publicitário (cerca de 1 minuto)"};
+  return `Estilo: ${l.genero}, clima ${String(l.clima).replace(/[^\p{L}\s]/gu,"").trim().toLowerCase()}, voz ${String(l.voz).toLowerCase()}, cerca de ${l.bpm} BPM${l.ocasiao&&ocs[l.ocasiao]?", música de "+ocs[l.ocasiao]:""}.
+Detalhes de produção (tags em inglês): ${l.suno_style}`;}
+function textoGemini(){
+  return `Crie uma música completa, cantada em português do Brasil, com o título "${atual.title}".
+${estiloGemini()}
+Use EXATAMENTE a letra abaixo, na ordem das partes, sem mudar as palavras:
+
+${letraSuno()}`;}
 function editarEstilo(v){v=String(v||"").trim().slice(0,1000);if(!v)return;if(!atual.suno_style_orig)atual.suno_style_orig=atual.suno_style;atual.suno_style=v;guardar(atual);render();toast("✅ Estilo atualizado");}
 function restaurarEstilo(){if(!atual.suno_style_orig)return;atual.suno_style=atual.suno_style_orig;delete atual.suno_style_orig;guardar(atual);render();toast("↩️ Estilo original de volta");}
 async function ajustarEstilo(btn){
