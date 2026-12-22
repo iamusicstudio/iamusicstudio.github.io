@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Robô Compositor IA · v31 · 2026-12-22 -->
+<!-- Robô Compositor IA · v32 · 2026-12-22 -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
@@ -410,7 +410,7 @@ function pedirAjuda(){
     "IA conectada: "+(chave()?"sim":"não")+"\n"+
     "Modelo: "+modelo()+"\n"+
     "Aparelho: "+aparelho+" · "+nav+"\n"+
-    "Versão: v31\n"+
+    "Versão: v32\n"+
     (_ultimoErro?"Último erro: "+_ultimoErro:"");
   window.open("https://wa.me/"+SUPORTE_WHATS+"?text="+encodeURIComponent(msg),"_blank");
 }
@@ -560,7 +560,7 @@ async function tocarDaLib(id){const a=audioEl();
 
 /* v31 · sincronizar as letras entre aparelhos (mesma chave = mesmas letras) */
 // Preencha com os dados do seu projeto Firebase (Configurações do projeto › Seus apps › Config). Vazio = sem sincronização.
-const FIREBASE={apiKey:"",projectId:""};
+const FIREBASE={apiKey:"AIzaSyCNs4ynOUY9OMf5eQSntseXG5fyjkzP53I",projectId:"robo-compositor"};
 let _syncGaveta=null,_syncTimer=null,_syncRodando=false,_syncDeNovo=false,_syncUlt=0,_syncErro="";
 function syncLigado(){return !!(FIREBASE.apiKey&&FIREBASE.projectId&&chave());}
 async function gavetaId(){if(_syncGaveta&&_syncGaveta.k===chave())return _syncGaveta.id;const id=await sha256("robo-compositor:sync:"+chave());_syncGaveta={k:chave(),id};return id;}
