@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Robô Compositor IA · v29 · 2026-12-22 -->
+<!-- Robô Compositor IA · v30 · 2026-12-22 -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
@@ -128,6 +128,12 @@ a{color:var(--gold2);font-weight:600}
 .alt .ot{font-size:12.5px;font-weight:700;color:var(--gold2)}
 .rw{display:none;padding:0 14px 14px}
 .rw.on{display:block}
+.emb{margin-top:10px;border-radius:14px;overflow:hidden;border:1.5px solid var(--line);background:var(--card2)}
+.emb iframe{display:block;width:100%;height:240px;border:0}
+.lnk-abrir{display:inline-block;margin-top:6px;font-size:13px;color:var(--mut)}
+.pm audio{width:100%;margin-top:6px}
+.pm .pm-nome{font-size:13px;color:var(--mut);margin-top:4px;word-break:break-word}
+.pm .pm-falta{font-size:13.5px;padding:10px 12px;border-radius:12px;background:var(--card2);border:1.5px dashed var(--line)}
 .gen-tr{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
 .gen-tr button{font:inherit;font-size:13.5px;font-weight:700;padding:8px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--card2);color:var(--txt);cursor:pointer}
 .gen-tr button.on{background:var(--gold);border-color:var(--gold);color:#1E1A2E}
@@ -400,7 +406,7 @@ function pedirAjuda(){
     "IA conectada: "+(chave()?"sim":"não")+"\n"+
     "Modelo: "+modelo()+"\n"+
     "Aparelho: "+aparelho+" · "+nav+"\n"+
-    "Versão: v29\n"+
+    "Versão: v30\n"+
     (_ultimoErro?"Último erro: "+_ultimoErro:"");
   window.open("https://wa.me/"+SUPORTE_WHATS+"?text="+encodeURIComponent(msg),"_blank");
 }
@@ -510,6 +516,43 @@ function juntarFala(id,t){const el=$(id);t=t.trim();if(!t)return;
   el.value=v?(v+(/[.!?,;:]$/.test(v)?" ":", ")+t):t;el.dispatchEvent(new Event("input"));el.scrollTop=el.scrollHeight;}
 function pararFala(){_recOn=false;const id=_recId;if(_rec){try{_rec.onend=null;_rec.stop();}catch(_){}}_rec=null;if(id){micUI(false,id);$("micao-"+id).textContent="";}}
 function micUI(on,id){id=id||_recId;const b=$("mic-"+id);if(!b)return;b.classList.toggle("on",on);b.querySelector("span").textContent=on?"Ouvindo… toque para parar":"Falar em vez de escrever";}
+
+/* v30 · ouvir a música dentro do robô */
+function sunoId(u){const m=String(u||"").match(/suno\.(?:com|ai)\/(?:song|embed)\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i);return m?m[1]:null;}
+let _db=null;
+function idb(){if(_db)return _db;_db=new Promise((ok,er)=>{const r=indexedDB.open("rc_musicas",1);r.onupgradeneeded=()=>r.result.createObjectStore("audios");r.onsuccess=()=>ok(r.result);r.onerror=()=>er(r.error);});return _db;}
+async function idbPut(id,v){const d=await idb();return new Promise((ok,er)=>{const t=d.transaction("audios","readwrite");t.objectStore("audios").put(v,String(id));t.oncomplete=ok;t.onerror=()=>er(t.error);t.onabort=()=>er(t.error);});}
+async function idbGet(id){const d=await idb();return new Promise((ok,er)=>{const r=d.transaction("audios").objectStore("audios").get(String(id));r.onsuccess=()=>ok(r.result||null);r.onerror=()=>er(r.error);});}
+async function idbDel(id){try{const d=await idb();d.transaction("audios","readwrite").objectStore("audios").delete(String(id));}catch(e){}}
+let _aud=null,_audId=null,_audUrl=null;
+function audioEl(){if(!_aud){_aud=document.createElement("audio");_aud.controls=true;_aud.preload="metadata";
+  _aud.onplay=_aud.onpause=_aud.onended=()=>{document.querySelectorAll(".lib-play").forEach(b=>{b.textContent=(b.id==="lp-"+_audId&&!_aud.paused)?"⏸":"▶️";});};}
+  return _aud;}
+async function carregarAudio(id){if(_audId===id&&_audUrl)return true;const v=await idbGet(id);if(!v||!v.blob)return false;
+  const a=audioEl();if(_audUrl)URL.revokeObjectURL(_audUrl);_audUrl=URL.createObjectURL(v.blob);a.src=_audUrl;_audId=id;a.dataset.nome=v.nome||"";return true;}
+function pararAudio(){if(_aud){_aud.pause();_aud.removeAttribute("src");_aud.load();}if(_audUrl)URL.revokeObjectURL(_audUrl);_audUrl=null;_audId=null;}
+async function montarPlayer(){const box=$("player-musica");if(!box||!atual)return;const id=atual.id;
+  if(!atual.temAudio){box.innerHTML="";return;}
+  let ok=false;try{ok=await carregarAudio(id);}catch(e){}
+  if(!atual||atual.id!==id||!$("player-musica"))return;
+  if(!ok){box.innerHTML=`<div class="pm-falta">A música desta letra foi guardada em outro aparelho (ou os dados do navegador foram limpos). Guarde o MP3 de novo aqui.</div>`;return;}
+  box.innerHTML="";box.appendChild(audioEl());const n=document.createElement("div");n.className="pm-nome";n.textContent="🎧 "+(audioEl().dataset.nome||"música guardada");box.appendChild(n);}
+async function guardarAudio(inp){const f=inp.files&&inp.files[0];inp.value="";if(!f||!atual||atual.demo)return;
+  if(!/^(audio|video)\//.test(f.type)&&!/\.(mp3|m4a|wav|mp4|aac|ogg)$/i.test(f.name)){toast("Escolha um arquivo de música (MP3)","err");return;}
+  toast("⏳ Guardando a música…");
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+    if(_audId===atual.id)pararAudio();
+    await idbPut(atual.id,{blob:f,nome:f.name,tam:f.size,em:Date.now()});
+    atual.temAudio=true;atual.audioNome=f.name;guardar(atual);render();toast("✅ Música guardada! Pode ouvir aqui mesmo");
+    setTimeout(()=>{const b=$("player-musica");if(b)b.scrollIntoView({behavior:"smooth",block:"center"});},120);
+  }catch(e){toast(/quota/i.test(String(e&&e.name||e))?"Sem espaço no aparelho para guardar a música":"Não consegui guardar a música neste navegador","err");}}
+function removerAudio(){if(!atual||!confirm("Tirar a música guardada desta letra? A letra continua salva."))return;
+  idbDel(atual.id);if(_audId===atual.id)pararAudio();delete atual.temAudio;delete atual.audioNome;guardar(atual);render();toast("Música removida");}
+async function tocarDaLib(id){const a=audioEl();
+  if(_audId===id&&_audUrl){if(a.paused)a.play().catch(()=>{});else a.pause();return;}
+  let ok=false;try{ok=await carregarAudio(id);}catch(e){}
+  if(!ok){toast("A música desta letra não está neste aparelho","err");return;}
+  a.play().catch(()=>{});}
 let _tt;function toast(m,tipo){if(tipo==="err")_ultimoErro=m;const t=$("toast");t.textContent=m;t.className="toast on"+(tipo==="err"?" err":"");clearTimeout(_tt);_tt=setTimeout(()=>t.className="toast",3200);}
 function abrirOv(id){const o=$(id);o.classList.add("on");const sh=o.querySelector(".sheet");if(sh)sh.scrollTop=0;document.body.style.overflow="hidden";}
 function fecharOv(id){$(id).classList.remove("on");if(!document.querySelector(".ov.on"))document.body.style.overflow="";}
@@ -898,9 +941,18 @@ function render(){
     ${atual.demo?"":`<div class="lbl" style="margin-top:0">🔗 Link da música pronta (Suno ou Gemini)</div>
     <div class="row" style="flex-wrap:nowrap"><input type="text" id="suno-link" value="${esc(atual.suno_link||"")}" placeholder="Cole aqui o link da música" style="font-size:14px">
       <button class="btn sm" onclick="salvarLink()">Salvar</button></div>
-    ${atual.suno_link?`<a class="btn gold" style="display:block;text-align:center;margin-top:8px;text-decoration:none" href="${esc(atual.suno_link)}" target="_blank" rel="noopener">▶️ Ouvir a música</a>`:""}`}</div>
+    ${atual.suno_link?(sunoId(atual.suno_link)?`<div class="emb"><iframe src="https://suno.com/embed/${sunoId(atual.suno_link)}" loading="lazy" allow="autoplay; encrypted-media" title="Player da música"></iframe></div>
+      <a class="lnk-abrir" href="${esc(atual.suno_link)}" target="_blank" rel="noopener">Não carregou? Abrir no Suno</a>`
+      :`<a class="btn gold" style="display:block;text-align:center;margin-top:8px;text-decoration:none" href="${esc(atual.suno_link)}" target="_blank" rel="noopener">▶️ Ouvir no ${/gemini|g\.co/i.test(atual.suno_link)?"Gemini":/suno/i.test(atual.suno_link)?"Suno":"link"}</a>
+      <div class="hint">${/gemini|g\.co/i.test(atual.suno_link)?"O Gemini não deixa tocar o link aqui dentro. Para ouvir no robô, baixe o MP3 no Gemini e guarde logo abaixo.":/suno/i.test(atual.suno_link)?"Esse link curto do Suno não toca aqui dentro. No Suno, abra a música e copie o link do navegador (suno.com/song/...), ou guarde o MP3 logo abaixo.":""}</div>`):""}
+    <div class="lbl" style="margin-top:16px">🎵 Música guardada no robô</div>
+    <div id="player-musica" class="pm"></div>
+    <input type="file" id="mp3-inp" accept="audio/*,video/mp4,.mp3,.m4a,.wav,.mp4" style="display:none" onchange="guardarAudio(this)">
+    <div class="row" style="margin-top:8px"><button class="btn sm ${atual.temAudio?"":"gold"}" onclick="$('mp3-inp').click()">${atual.temAudio?"🔄 Trocar o arquivo":"📥 Guardar o MP3 aqui"}</button>${atual.temAudio?`<button class="btn sm" onclick="removerAudio()">🗑 Tirar a música</button>`:""}</div>
+    <div class="hint">${atual.temAudio?"Toca aqui dentro, até sem internet. Fica salva só neste aparelho.":"Baixou a música do Suno ou do Gemini? Guarde aqui e ouça quando quiser, até sem internet."}</div>`}</div>
   <div class="row" style="margin-top:12px"><button class="btn gold" onclick="enviarWhats()">📲 Enviar letra no WhatsApp</button><button class="btn" onclick="baixarTxt(atual)">⬇️ Baixar .txt</button><button class="btn" onclick="novaLetra()">➕ Nova letra</button></div>`;
   if(!atual.demo)mostrarBannerInstalar();
+  if(!atual.demo)montarPlayer();
 }
 function copiar(t,msg){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("✅ "+msg)).catch(()=>{const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();document.execCommand("copy");a.remove();toast("✅ "+msg);});}
 function novaLetra(){window._edParte=null;window._edTitulo=false;atual=null;render();window.scrollTo({top:0,behavior:"smooth"});}
@@ -962,11 +1014,11 @@ function guardar(l){if(l.demo)return;const i=letras.findIndex(x=>x.id===l.id);if
   letras=letras.slice(0,200);try{localStorage.setItem("rc_letras",JSON.stringify(letras));}catch(e){toast("Memória do aparelho cheia — baixe e apague letras antigas","err");}$("lib-n").textContent=letras.length;}
 function abrirLib(){
   $("lib-lista").innerHTML=letras.length?letras.map(l=>`<div class="lib-it"><div onclick="abrirLetra(${l.id})" style="cursor:pointer"><b>${esc(l.title)}</b><small>${esc(l.genero)} · ${esc(l.clima)} · ${esc(l.data)}</small></div>
-    ${l.suno_link?`<a class="btn sm gold" href="${esc(l.suno_link)}" target="_blank" rel="noopener" style="text-decoration:none">▶️</a>`:""}
+    ${l.temAudio?`<button class="btn sm gold lib-play" id="lp-${l.id}" onclick="tocarDaLib(${l.id})">${_audId===l.id&&_aud&&!_aud.paused?"⏸":"▶️"}</button>`:l.suno_link?`<a class="btn sm gold" href="${esc(l.suno_link)}" target="_blank" rel="noopener" style="text-decoration:none">▶️</a>`:""}
     <button class="btn sm" onclick="abrirLetra(${l.id})">Abrir</button><button class="btn sm" onclick="apagar(${l.id})">🗑</button></div>`).join(""):`<div class="empty">Nenhuma letra ainda. Crie a primeira! 🎵</div>`;
   abrirOv("ov-lib");}
 function abrirLetra(id){const l=letras.find(x=>x.id===id);if(!l)return;window._edParte=null;window._edTitulo=false;atual=JSON.parse(JSON.stringify(l));fecharOv("ov-lib");render();setTimeout(()=>$("res").scrollIntoView({behavior:"smooth"}),80);}
-function apagar(id){const l=letras.find(x=>x.id===id);if(!l||!confirm('Apagar "'+l.title+'"?'))return;letras=letras.filter(x=>x.id!==id);localStorage.setItem("rc_letras",JSON.stringify(letras));$("lib-n").textContent=letras.length;abrirLib();}
+function apagar(id){const l=letras.find(x=>x.id===id);if(!l||!confirm('Apagar "'+l.title+'"?'))return;letras=letras.filter(x=>x.id!==id);localStorage.setItem("rc_letras",JSON.stringify(letras));if(l.temAudio){idbDel(id);if(_audId===id)pararAudio();}$("lib-n").textContent=letras.length;abrirLib();}
 function linhaIntro(l){const it=introDe(l.intro);return it?`*Introdução:* solo de ${it.l.toLowerCase()} (instrumental)\n\n`:"";}
 function txtLimpo(l){return `🎵 *${l.title}*\n`+(l.subtitle?`_${l.subtitle}_\n`:"")+"\n"+linhaIntro(l)+l.struct.filter(s=>s!=="Introdução").map(s=>`*${s}*\n${(l.sections[s]||"").trim()}`).join("\n\n");}
 function enviarWhats(){window.open("https://wa.me/?text="+encodeURIComponent(txtLimpo(atual)),"_blank");}
