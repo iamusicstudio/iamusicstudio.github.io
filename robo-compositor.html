@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Robô Compositor IA · v24 · 2026-12-22 -->
+<!-- Robô Compositor IA · v25 · 2026-12-22 -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
@@ -178,7 +178,7 @@ a{color:var(--gold2);font-weight:600}
 .demo-tag{display:inline-block;background:var(--wine);color:#fff;font-size:11px;font-weight:800;padding:3px 9px;border-radius:7px;margin-bottom:8px}
 
 /* carregando */
-.load{display:none;text-align:center;padding:34px 10px}
+.load{display:none;text-align:center;padding:34px 10px 110px}
 .load.on{display:block}
 .spin{width:64px;height:64px;border-radius:50%;margin:0 auto 14px;animation:sp 1.6s linear infinite;
   background:radial-gradient(circle,var(--bg) 0 12%,var(--gold) 12.5% 27%,transparent 27.5%),repeating-radial-gradient(circle,#2A2240 0 2px,#17122A 2.5px 4px)}
@@ -292,6 +292,7 @@ a{color:var(--gold2);font-weight:600}
   <div class="load" id="load"><div class="spin"></div><div id="load-t">Compondo a sua letra…</div>
     <div class="prog"><i id="load-bar"></i></div><div class="prog-n"><b id="load-pct">0%</b> <span id="load-fase"></span></div></div>
 
+  <div id="planob"></div>
   <div id="res"></div>
   <div class="inst-banner" id="inst-banner"><div>📲 <b>Instale o robô</b> na tela do seu celular para abrir como aplicativo.</div><button class="btn sm gold" onclick="instalar()">Instalar</button><button class="btn sm" onclick="localStorage.setItem('rc_inst_ok','1');this.parentNode.classList.remove('on')">✕</button></div>
 </div>
@@ -385,7 +386,7 @@ function pedirAjuda(){
     "IA conectada: "+(chave()?"sim":"não")+"\n"+
     "Modelo: "+modelo()+"\n"+
     "Aparelho: "+aparelho+" · "+nav+"\n"+
-    "Versão: v24\n"+
+    "Versão: v25\n"+
     (_ultimoErro?"Último erro: "+_ultimoErro:"");
   window.open("https://wa.me/"+SUPORTE_WHATS+"?text="+encodeURIComponent(msg),"_blank");
 }
@@ -573,24 +574,25 @@ async function ia(prompt,maxTok){
   const espera=ms=>new Promise(r=>setTimeout(r,ms));
   const avisa=t=>{try{if($("load").classList.contains("on"))$("load-t").textContent=t;}catch(_){}};
   let ultimo;
-  // 1) o modelo escolhido; se o Google estiver sobrecarregado, espera um pouco e tenta de novo (2x)
-  for(let tent=0;tent<3;tent++){
-    try{return await tentar(modelo());}
-    catch(e){ultimo=e;if(!passageiro(e))break;avisa("O Google está com muita procura… tentando de novo");await espera(tent===0?2500:5000);}
-  }
+  try{return await tentar(modelo());}catch(e){ultimo=e;}
   if(!trocavel(ultimo))throw ultimo;
-  // 2) tenta os outros modelos da chave, um por um
+  // monta a fila: todos os Flash (do mais novo ao mais antigo), depois Flash Lite, apelidos "latest", previews e por último o Pro
   let lista=[];try{lista=await buscarModelos(k);}catch(_){lista=listaModelos();}
-  const outros=lista.filter(m=>m!==modelo()).slice(0,5);
-  for(const m of outros){
+  const ver=id=>{const m=id.match(/gemini-(\d+(?:\.\d+)?)/);return m?parseFloat(m[1]):0;};
+  const grupo=id=>/latest/.test(id)?2:/preview|exp/.test(id)?3:/lite/.test(id)?1:/flash/.test(id)?0:/pro/.test(id)?4:5;
+  const fila=[...new Set(lista.filter(m=>m!==modelo()).sort((a,b)=>grupo(a)-grupo(b)||ver(b)-ver(a)))].slice(0,10);
+  if(passageiro(ultimo))fila.push(modelo()); // no fim, tenta o principal de novo
+  let n=0;
+  for(const m of fila){
+    n++;avisa(`O Google está cheio agora… tentando outro caminho (${n}/${fila.length})`);
+    if(m===modelo())await espera(3000);
     try{
-      avisa("Usando outro modelo do Google…");
       const t=await tentar(m);
-      if([400,403,404].includes(ultimo.st)){localStorage.setItem("rc_model",m);preencherModelos(lista);} // só troca de vez se o modelo foi aposentado
+      if([400,403,404].includes(ultimo.st)){localStorage.setItem("rc_model",m);preencherModelos(lista);}
       return t;
     }catch(e2){ultimo=e2;if(!trocavel(e2))throw e2;}
   }
-  throw ultimo;
+  const fim=new Error(ultimo.message||"high demand");fim.lotado=passageiro(ultimo);fim.st=ultimo.st;throw fim;
 }
 function lerJSON(raw){
   let t=String(raw).replace(/```json|```/g,"").trim();
@@ -680,23 +682,60 @@ ESTILO PARA O SUNO ("suno_style")
 
 RESPOSTA: somente JSON válido, sem markdown:
 {"title":"título","subtitle":"frase curta que resume a música","key":"tom sugerido (ex.: Lá menor)","chords":"progressão (ex.: Am - F - C - G)","sections":{${unicos.map(x=>`"${x}":"versos com quebras de linha \\n"`).join(",")}},"suno_style":"tags em inglês","ajustes":["2 a 4 tópicos curtos do que foi feito/corrigido"],"observacao":"1 dica curta de teste no Suno (ex.: se o vocal atropelar, baixe o BPM para X)"}`;
+  const ctx={prompt,secs,g,c,vozL,bpm,titulo,ocasiao:ocAtivo(),intro:sel.intro||""};
+  window._pedido=ctx;
+  $("planob").innerHTML="";
   carregando(true,"Compondo a sua letra…");
   try{
     let p=lerJSON(await ia(prompt,4000));
     if(!p.sections||typeof p.sections!=="object")throw new Error("a IA não devolveu as partes da música. Tente de novo.");
     if($("rev").checked){etapaCarregando("Revisando rima e métrica…",2);p=await revisar(p,`${g.l}, ${c.l}, ${sel.ritmo} BPM, voz ${vozL}`);}
+    finalizarLetra(ctx,p);
+  }catch(e){
+    if(e.lotado){mostrarPlanoB();toast("O Google está cheio agora — use o Plano B abaixo","err");}
+    else toast("Erro: "+traduzErro(e.message),"err");
+  }
+  finally{carregando(false);}
+}
+function finalizarLetra(ctx,p){
+    const {secs,g,c,vozL,bpm,titulo}=ctx;
     if(p.sections["Refrão"])Object.keys(p.sections).forEach(k=>{if(/^Refrão \d/.test(k))p.sections[k]=p.sections["Refrão"];});
     secs.forEach(k=>{if(/^Refrão \d/.test(k)&&p.sections["Refrão"])p.sections[k]=p.sections["Refrão"];});
     if(!p.title&&!titulo)p.title="Sem título";
     const struct=secs.filter(s=>typeof p.sections[s]==="string").concat(Object.keys(p.sections).filter(s=>!secs.includes(s)));
     atual={id:Date.now(),title:p.title||titulo||"Sem título",subtitle:p.subtitle||"",key:p.key||"",chords:p.chords||"",
-      sections:p.sections,struct,suno_style:estiloFinal(p.suno_style,ocAtivo()),ocasiao:ocAtivo(),
-      intro:sel.intro||"",genero:g.l,clima:c.l,voz:vozL,bpm:String(bpm),data:new Date().toLocaleDateString("pt-BR"),
+      sections:p.sections,struct,suno_style:estiloFinal(p.suno_style,ctx.ocasiao),ocasiao:ctx.ocasiao,
+      intro:ctx.intro,genero:g.l,clima:c.l,voz:vozL,bpm:String(bpm),data:new Date().toLocaleDateString("pt-BR"),
       ajustes:Array.isArray(p.ajustes)?p.ajustes.filter(x=>typeof x==="string").slice(0,4):[],observacao:typeof p.observacao==="string"?p.observacao:""};
-    guardar(atual);render();toast("🎵 Letra pronta!");
+    guardar(atual);$("planob").innerHTML="";render();toast("🎵 Letra pronta!");
     setTimeout(()=>$("res").scrollIntoView({behavior:"smooth"}),100);
-  }catch(e){toast("Erro: "+traduzErro(e.message),"err");}
-  finally{carregando(false);}
+}
+// ══════════ PLANO B: quando o Google (chave grátis) está cheio, usa o app do Gemini ══════════
+function pedidoParaApp(){return window._pedido.prompt+"\n\nIMPORTANTE: responda SOMENTE com o JSON pedido, dentro de um único bloco de código, sem nenhum texto antes ou depois.";}
+function mostrarPlanoB(){
+  if(!window._pedido)return;
+  $("planob").innerHTML=`<div class="card" style="margin-top:16px;border-color:var(--gold)">
+    <div style="font-family:var(--f-disp);font-weight:800;font-size:19px">Plano B: criar pelo app do Gemini</div>
+    <div class="hint" style="font-size:13.5px">O servidor grátis do Google está cheio neste momento. Sem problema: o <b>app do Gemini</b> (o mesmo do seu celular) quase sempre funciona. São 4 toques:</div>
+    <ol class="steps">
+      <li>Toque em <b>Copiar o pedido</b>.<br><button class="btn sm gold" style="margin-top:6px" onclick="copiar(pedidoParaApp(),'Pedido copiado! Agora abra o Gemini')">📋 Copiar o pedido</button></li>
+      <li>Abra o Gemini, cole o pedido e envie.<br><a class="btn sm" style="margin-top:6px;text-decoration:none" href="https://gemini.google.com/app" target="_blank" rel="noopener">Abrir o Gemini</a></li>
+      <li>Quando a resposta chegar, toque em <b>copiar</b> (o ícone de copiar embaixo da resposta).</li>
+      <li>Volte aqui, cole no campo abaixo e toque em <b>Montar a letra</b>.</li>
+    </ol>
+    <textarea id="planob-txt" placeholder="Cole aqui a resposta do Gemini" style="min-height:110px"></textarea>
+    <div class="row" style="margin-top:8px"><button class="btn gold" onclick="montarPlanoB()">Montar a letra</button><button class="btn sm" onclick="gerar()">Tentar o robô de novo</button></div>
+  </div>`;
+  setTimeout(()=>$("planob").scrollIntoView({behavior:"smooth",block:"start"}),100);
+}
+function montarPlanoB(){
+  const t=$("planob-txt").value.trim();
+  if(!t){toast("Cole a resposta do Gemini primeiro","err");return;}
+  try{
+    const p=lerJSON(t);
+    if(!p.sections||typeof p.sections!=="object")throw 0;
+    finalizarLetra(window._pedido,p);
+  }catch(e){toast("Não reconheci a resposta. Copie a resposta INTEIRA do Gemini e cole de novo.","err");}
 }
 async function revisar(p,info){
   try{
