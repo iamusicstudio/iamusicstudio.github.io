@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Robô Compositor IA · v25 · 2026-12-22 -->
+<!-- Robô Compositor IA · v26 · 2026-12-22 -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
@@ -386,7 +386,7 @@ function pedirAjuda(){
     "IA conectada: "+(chave()?"sim":"não")+"\n"+
     "Modelo: "+modelo()+"\n"+
     "Aparelho: "+aparelho+" · "+nav+"\n"+
-    "Versão: v25\n"+
+    "Versão: v26\n"+
     (_ultimoErro?"Último erro: "+_ultimoErro:"");
   window.open("https://wa.me/"+SUPORTE_WHATS+"?text="+encodeURIComponent(msg),"_blank");
 }
@@ -504,19 +504,30 @@ function ordenarModelos(ids){
   return ids.slice().sort((a,b)=>prev(a)-prev(b)||tipo(a)-tipo(b)||versaoDe(b)-versaoDe(a)||a.length-b.length);
 }
 function rotuloModelo(id){return /flash/.test(id)?" (grátis)":/pro/.test(id)?" (melhor, pode ser pago)":"";}
+// Modelo padrão = o 3º Flash mais novo (um "intermediário"): o mais novo vive lotado porque todo mundo usa,
+// e um intermediário escreve igual de bem e costuma estar livre. Se a chave tiver menos de 3, usa o mais antigo disponível.
+const POSICAO_PADRAO=3;
+function versoes(lista,tipo){
+  const v=id=>{const m=id.match(/gemini-(\d+(?:\.\d+)?)/);return m?parseFloat(m[1]):0;};
+  return lista.filter(id=>!/preview|exp|lite|latest/.test(id)&&(tipo==="pro"?/pro/.test(id):/flash/.test(id))).sort((a,b)=>v(b)-v(a));
+}
 function melhorDe(lista,tipo){
-  const ok=lista.filter(id=>!/preview|exp|lite|latest/.test(id));
-  return (tipo==="pro"?ok.filter(id=>/pro/.test(id)):ok.filter(id=>/flash/.test(id)))[0]||(tipo==="pro"?null:lista.find(id=>/flash/.test(id)))||lista[0]||null;
+  const vs=versoes(lista,tipo);
+  if(tipo==="pro")return vs[Math.min(1,vs.length-1)]||null;            // Pro: o 2º mais novo
+  return vs[Math.min(POSICAO_PADRAO-1,vs.length-1)]||lista.find(id=>/flash/.test(id))||lista[0]||null;
 }
 function nomeBonito(id){const m=String(id||"").match(/gemini-([\d.]+)-(flash|pro)/);return m?`Gemini ${m[1]} ${m[2]==="pro"?"Pro":"Flash"}`:id;}
 function tipoAtual(){return localStorage.getItem("rc_tipo")==="pro"?"pro":"flash";}
-function aplicarTipo(lista){const id=melhorDe(lista,tipoAtual())||melhorDe(lista,"flash");if(id)localStorage.setItem("rc_model",id);}
-function escolherTipo(t){localStorage.setItem("rc_tipo",t==="pro"?"pro":"flash");aplicarTipo(listaModelos());preencherModelos(listaModelos());toast("✅ Modelo: "+nomeBonito(modelo()));}
+function aplicarTipo(lista){
+  const fixo=Number(localStorage.getItem("rc_model_fixo_ate")||0)>Date.now()&&lista.includes(modelo());
+  if(fixo&&tipoAtual()==="flash"&&/flash/.test(modelo()))return; // mantém o que funcionou recentemente
+  const id=melhorDe(lista,tipoAtual())||melhorDe(lista,"flash");if(id)localStorage.setItem("rc_model",id);}
+function escolherTipo(t){localStorage.setItem("rc_tipo",t==="pro"?"pro":"flash");localStorage.removeItem("rc_model_fixo_ate");aplicarTipo(listaModelos());preencherModelos(listaModelos());toast("✅ Modelo: "+nomeBonito(modelo()));}
 function preencherModelos(lista){
   const sel=$("gem-model");
   if(!chave()||!lista||!lista.length){sel.disabled=true;sel.innerHTML='<option>Gemini Flash · grátis (escolhido ao conectar)</option>';return;}
   sel.disabled=false;
-  const f=melhorDe(lista,"flash"), pr=melhorDe(lista,"pro");
+  const f=tipoAtual()==="flash"&&/flash/.test(modelo())?modelo():melhorDe(lista,"flash"), pr=tipoAtual()==="pro"&&/pro/.test(modelo())?modelo():melhorDe(lista,"pro");
   sel.innerHTML=`<option value="flash"${tipoAtual()==="flash"?" selected":""}>${nomeBonito(f)} · grátis (recomendado)</option>`+
     (pr?`<option value="pro"${tipoAtual()==="pro"?" selected":""}>${nomeBonito(pr)} · escreve melhor, pode ser pago</option>`:"");
 }
@@ -580,15 +591,18 @@ async function ia(prompt,maxTok){
   let lista=[];try{lista=await buscarModelos(k);}catch(_){lista=listaModelos();}
   const ver=id=>{const m=id.match(/gemini-(\d+(?:\.\d+)?)/);return m?parseFloat(m[1]):0;};
   const grupo=id=>/latest/.test(id)?2:/preview|exp/.test(id)?3:/lite/.test(id)?1:/flash/.test(id)?0:/pro/.test(id)?4:5;
-  const fila=[...new Set(lista.filter(m=>m!==modelo()).sort((a,b)=>grupo(a)-grupo(b)||ver(b)-ver(a)))].slice(0,10);
+  const fl=versoes(lista,"flash"), ix=fl.indexOf(modelo());
+  const vizinhos=ix>=0?[...fl.slice(ix+1),...fl.slice(0,ix).reverse()]:fl;
+  const fila=[...new Set([...vizinhos,...lista.filter(m=>m!==modelo()).sort((a,b)=>grupo(a)-grupo(b)||ver(b)-ver(a))])].filter(m=>m!==modelo()).slice(0,10);
   if(passageiro(ultimo))fila.push(modelo()); // no fim, tenta o principal de novo
   let n=0;
   for(const m of fila){
-    n++;avisa(`O Google está cheio agora… tentando outro caminho (${n}/${fila.length})`);
+    n++;avisa(n===1?"Procurando um servidor livre…":"Ainda procurando um servidor livre…");
     if(m===modelo())await espera(3000);
     try{
       const t=await tentar(m);
-      if([400,403,404].includes(ultimo.st)){localStorage.setItem("rc_model",m);preencherModelos(lista);}
+      localStorage.setItem("rc_model",m);localStorage.setItem("rc_model_fixo_ate",String(Date.now()+3*864e5));
+      try{preencherModelos(lista);}catch(_){}
       return t;
     }catch(e2){ultimo=e2;if(!trocavel(e2))throw e2;}
   }
