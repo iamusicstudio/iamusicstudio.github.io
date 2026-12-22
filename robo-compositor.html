@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Robô Compositor IA · v28 · 2026-12-22 -->
+<!-- Robô Compositor IA · v29 · 2026-12-22 -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
@@ -128,6 +128,10 @@ a{color:var(--gold2);font-weight:600}
 .alt .ot{font-size:12.5px;font-weight:700;color:var(--gold2)}
 .rw{display:none;padding:0 14px 14px}
 .rw.on{display:block}
+.gen-tr{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
+.gen-tr button{font:inherit;font-size:13.5px;font-weight:700;padding:8px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--card2);color:var(--txt);cursor:pointer}
+.gen-tr button.on{background:var(--gold);border-color:var(--gold);color:#1E1A2E}
+.gen-ok{margin:-4px 0 14px}
 .mic{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:8px;padding:11px 14px;border-radius:14px;border:1.5px dashed var(--gold);background:transparent;color:var(--txt);font:inherit;font-weight:700;font-size:14.5px;cursor:pointer}
 .mic svg{width:20px;height:20px;stroke:var(--gold2);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .mic.on{border-style:solid;border-color:#E0455B;background:rgba(224,69,91,.1);animation:micp 1.2s ease-in-out infinite}
@@ -396,7 +400,7 @@ function pedirAjuda(){
     "IA conectada: "+(chave()?"sim":"não")+"\n"+
     "Modelo: "+modelo()+"\n"+
     "Aparelho: "+aparelho+" · "+nav+"\n"+
-    "Versão: v28\n"+
+    "Versão: v29\n"+
     (_ultimoErro?"Último erro: "+_ultimoErro:"");
   window.open("https://wa.me/"+SUPORTE_WHATS+"?text="+encodeURIComponent(msg),"_blank");
 }
@@ -669,6 +673,17 @@ function estiloSuno(){
 // estilo "limpo" para o Suno: sem acentos, sem # e sem símbolos que travam
 function limparEstilo(t){return String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9 ,.\-&']/g," ").replace(/\s+/g," ").replace(/\s*,\s*/g,", ").replace(/(, )+/g,", ").trim().replace(/^,|,$/g,"");}
 const OCASIAO_EN={namoro:"dating anniversary, romantic love song",pai:"tribute to father, heartfelt gratitude",aniv:"birthday song, celebration",casa:"wedding song, love celebration",maes:"tribute to mother, heartfelt gratitude",dec:"love declaration, romantic serenade",hom:"tribute song, heartfelt homage",jingle:"advertising jingle, brand name hook"};
+const GUIAS={
+    pagode:"Pagode romântico moderno: frases curtas e conversadas, refrão para a roda cantar junto. Ex. de verso bom: 'Você chegou na festa e eu perdi o fio / minha cabeça girou, o chão ficou vazio'.",
+    arrocha:"Arrocha sofrência: emoção à flor da pele, frases diretas de quem ama demais, refrão para cantar alto. Ex.: 'Volta pra mim, que a casa ficou fria / sem o teu riso não tem mais dia'.",
+    sofrencia:"Sertanejo sofrência: saudade e entrega, cenas do dia a dia (o carro, a mensagem, o lugar dos dois). Ex.: 'Tô com teu perfume ainda no casaco / e um silêncio que nenhum barulho apaga'.",
+    sertanejo:"Sertanejo romântico: história de amor com cenas concretas e refrão marcante. Ex.: 'Foi num fim de tarde, beira de estrada / teu sorriso fez a minha vida virar morada'.",
+    sertuniv:"Sertanejo universitário: animado, frases fáceis de cantar no show.",
+    funk:"Funk: frases curtas e rítmicas, fáceis de falar rápido, sem palavrão.",
+    forro:"Forró: animado, dançante, palavras simples.",
+    gospel:"Gospel: fé, gratidão e esperança, linguagem respeitosa e simples.",
+    mpb:"MPB: pode ter mais poesia, mas com imagens reais de hoje.",
+  };
 function estiloFinal(tagsIA,ocasiao){
   const base=estiloSuno().split(",").map(x=>x.trim());
   const oc=(OCASIAO_EN[ocasiao]||"").split(",").map(x=>x.trim());
@@ -694,17 +709,7 @@ async function gerar(){
     :"MODO INSPIRAÇÃO: crie uma letra COMPLETAMENTE NOVA que preserva o tema, a emoção, a intensidade de cada parte e o esquema de rimas da referência, mas com TODAS as palavras, frases, imagens e situações criadas do zero. Nenhuma expressão da referência pode aparecer.";
   const unicos=secs.filter(x=>!/^Refrão \d/.test(x));
   const bpm=bpmReal();
-  const guias={
-    pagode:"Pagode romântico moderno: frases curtas e conversadas, refrão para a roda cantar junto. Ex. de verso bom: 'Você chegou na festa e eu perdi o fio / minha cabeça girou, o chão ficou vazio'.",
-    arrocha:"Arrocha sofrência: emoção à flor da pele, frases diretas de quem ama demais, refrão para cantar alto. Ex.: 'Volta pra mim, que a casa ficou fria / sem o teu riso não tem mais dia'.",
-    sofrencia:"Sertanejo sofrência: saudade e entrega, cenas do dia a dia (o carro, a mensagem, o lugar dos dois). Ex.: 'Tô com teu perfume ainda no casaco / e um silêncio que nenhum barulho apaga'.",
-    sertanejo:"Sertanejo romântico: história de amor com cenas concretas e refrão marcante. Ex.: 'Foi num fim de tarde, beira de estrada / teu sorriso fez a minha vida virar morada'.",
-    sertuniv:"Sertanejo universitário: animado, frases fáceis de cantar no show.",
-    funk:"Funk: frases curtas e rítmicas, fáceis de falar rápido, sem palavrão.",
-    forro:"Forró: animado, dançante, palavras simples.",
-    gospel:"Gospel: fé, gratidão e esperança, linguagem respeitosa e simples.",
-    mpb:"MPB: pode ter mais poesia, mas com imagens reais de hoje.",
-  };
+  const guias=GUIAS;
   const prompt=`Você é um compositor profissional de música brasileira (pagode romântico moderno, arrocha sofrência, sertanejo e outros), especialista em letras para o Suno. Escreva uma letra que dê vontade de cantar junto.
 
 MODO: ${modoDesc}
@@ -756,7 +761,7 @@ function finalizarLetra(ctx,p){
     const struct=secs.filter(s=>typeof p.sections[s]==="string").concat(Object.keys(p.sections).filter(s=>!secs.includes(s)));
     atual={id:Date.now(),title:p.title||titulo||"Sem título",subtitle:p.subtitle||"",key:p.key||"",chords:p.chords||"",
       sections:p.sections,struct,suno_style:estiloFinal(p.suno_style,ctx.ocasiao),ocasiao:ctx.ocasiao,
-      intro:ctx.intro,genero:g.l,clima:c.l,voz:vozL,bpm:String(bpm),data:new Date().toLocaleDateString("pt-BR"),
+      intro:ctx.intro,genero:g.l,generoId:g.id,clima:c.l,voz:vozL,bpm:String(bpm),data:new Date().toLocaleDateString("pt-BR"),
       ajustes:Array.isArray(p.ajustes)?p.ajustes.filter(x=>typeof x==="string").slice(0,4):[],observacao:typeof p.observacao==="string"?p.observacao:""};
     guardar(atual);$("planob").innerHTML="";render();toast("🎵 Letra pronta!");
     setTimeout(()=>$("res").scrollIntoView({behavior:"smooth"}),100);
@@ -866,7 +871,15 @@ function render(){
       <div class="hint">Montado com o que você escolheu: estilo, clima, voz, timbre, ritmo, instrumentos${atual.ocasiao?" e a ocasião":""}. Deixe o campo <b>Exclude Styles</b> do Suno vazio.</div>
       <textarea id="estilo-txt" ${atual.demo?"readonly":""} onchange="editarEstilo(this.value)">${esc(atual.suno_style)}</textarea>
       <div class="row"><span class="hint" style="flex:1;margin:0">Pode editar o texto direto, se quiser.</span><span class="cnt" style="color:var(--mut)">${atual.suno_style.length} caracteres</span></div>
-      ${atual.demo?"":`<div class="lbl">➕ Quer mudar algo no som? Escreva em português</div>
+      ${atual.demo?"":`<div class="lbl">🎸 Ouvir essa mesma música em outro ritmo</div>
+      <div class="hint" style="margin-top:0">Toque no ritmo novo. A letra fica, e só o som muda — sem começar de novo.</div>
+      <div class="gen-tr">${GENEROS.map(g=>`<button class="${generoAtual()&&generoAtual().id===g.id?"on":""}" onclick="escolherNovoGenero('${g.id}')">${g.l}</button>`).join("")}</div>
+      ${window._novoGen?`<div class="alt gen-ok"><div class="ot">TROCAR DE ${esc(String(atual.genero).toUpperCase())} PARA ${esc(GENEROS.find(g=>g.id===window._novoGen).l.toUpperCase())}</div>
+        <button class="btn gold sm" style="width:100%" onclick="trocarGenero(false,this)">🎵 Trocar só o som (a letra fica igual)</button>
+        <button class="btn sm" style="width:100%;margin-top:8px" onclick="trocarGenero(true,this)">✨ Trocar o som e adaptar a letra ao ritmo</button>
+        <div class="hint">Adaptar a letra mantém a história, os nomes e o refrão, só ajusta as palavras para o jeito do ${esc(GENEROS.find(g=>g.id===window._novoGen).l)}. Dá para desfazer.</div>
+        <button class="btn sm" style="margin-top:6px" onclick="window._novoGen=null;render()">Cancelar</button></div>`:""}
+      <div class="lbl">➕ Quer mudar algo no som? Escreva em português</div>
       <textarea id="estilo-pedido" style="min-height:60px;font-size:14px" placeholder="Ex.: mais animado, com sanfona, voz mais grave, final com aplausos, clima de festa junina..."></textarea>
       <div class="row" style="margin-top:8px"><button class="btn gold sm" onclick="ajustarEstilo(this)">✨ Ajustar o estilo</button>
         ${atual.suno_style_orig&&atual.suno_style_orig!==atual.suno_style?`<button class="btn sm" onclick="restaurarEstilo()">↩️ Voltar ao original</button>`:""}</div>`}
@@ -980,8 +993,49 @@ ${estiloGemini()}
 Use EXATAMENTE a letra abaixo, na ordem das partes, sem mudar as palavras:
 
 ${letraSuno()}`;}
+
+/* v29 · trocar o ritmo de uma música pronta */
+function generoAtual(l){l=l||atual;if(!l)return null;if(l.generoId)return GENEROS.find(g=>g.id===l.generoId)||null;
+  const n=String(l.genero||"").toLowerCase();return GENEROS.find(g=>g.l.toLowerCase()===n)||GENEROS.find(g=>n.startsWith(g.l.toLowerCase()))||null;}
+function escolherNovoGenero(id){const g0=generoAtual();if(g0&&g0.id===id){window._novoGen=null;render();toast("A música já está em "+g0.l);return;}
+  window._novoGen=id;render();setTimeout(()=>{const e=document.querySelector(".gen-ok");if(e)e.scrollIntoView({behavior:"smooth",block:"center"});},60);}
+function bpmNovo(g0,g1,bpmAtual){const b=Number(bpmAtual)||90;
+  const ref=(g0&&g0.bpm)||RITMOS.map(r=>Number(r.id));let idx=0,d=1e9;ref.forEach((v,i)=>{if(Math.abs(v-b)<d){d=Math.abs(v-b);idx=i;}});
+  return g1.bpm?g1.bpm[idx]:Number(RITMOS[idx].id);}
+function estiloNovoGenero(st,g0,g1,bpm){
+  const fora=new Set();if(g0)[g0.en,g0.ins,g0.pr].forEach(x=>String(x||"").split(",").forEach(t=>t.trim()&&fora.add(t.trim().toLowerCase())));
+  GENEROS.forEach(g=>String(g.en).split(",").forEach(t=>t.trim()&&fora.add(t.trim().toLowerCase())));GENEROS.forEach(g=>{fora.add(g.id);fora.add(limparEstilo(g.l).toLowerCase());fora.add(g.l.toLowerCase());});
+  const resto=String(st||"").split(",").map(t=>t.trim()).filter(t=>t&&!fora.has(t.toLowerCase())&&!/^\d+\s*bpm$/i.test(t));
+  const novo=[...g1.en.split(","),...g1.ins.split(","),...g1.pr.split(","),bpm+" BPM",...resto].map(t=>t.trim()).filter(Boolean);
+  const vistos=new Set();return limparEstilo(novo.filter(t=>{const k=t.toLowerCase();if(vistos.has(k))return false;vistos.add(k);return true;}).join(", "));}
+async function trocarGenero(adaptar,btn){
+  const g1=GENEROS.find(g=>g.id===window._novoGen);if(!g1)return;const g0=generoAtual();
+  if(adaptar&&!chave()){abrirCfg();toast("Conecte a sua IA para adaptar a letra","err");return;}
+  const bpm=bpmNovo(g0,g1,atual.bpm), estilo=estiloNovoGenero(atual.suno_style,g0,g1,bpm);
+  let secoes=null;
+  if(adaptar){
+    btn.disabled=true;btn.textContent="✨ Adaptando a letra…";
+    try{
+      const unicas=atual.struct.filter(x=>x!=="Introdução"&&!ehRepeticao(x));
+      const atuais={};unicas.forEach(k=>atuais[k]=atual.sections[k]||"");
+      const p=lerJSON(await ia(`Você é um dos maiores compositores de hits do Brasil. A música "${atual.title}" foi escrita em ${atual.genero}. Adapte a letra para ${g1.l}.
+GUIA DO RITMO NOVO: ${GUIAS[g1.id]||g1.l}
+LETRA ATUAL: ${JSON.stringify(atuais)}
+Regras: mantenha a MESMA história, os nomes, datas e detalhes reais, a mesma ordem das partes e o mesmo número de linhas em cada parte; mude só o jeito de dizer (palavras, levada, rimas) para soar natural em ${g1.l}; o Refrão continua com a mesma ideia central e um gancho forte; rima AABB ou ABAB; linguagem de família, sem gírias nem palavrão.
+Retorne SOMENTE o JSON {"sections":{${unicas.map(k=>`"${k}":"..."`).join(",")}}}`,3000));
+      secoes=p.sections||{};const faltou=unicas.filter(k=>!String(secoes[k]||"").trim());
+      if(faltou.length===unicas.length)throw new Error("a IA não devolveu a letra adaptada");
+    }catch(e){toast("Erro: "+traduzErro(e.message),"err");btn.disabled=false;btn.textContent="✨ Trocar o som e adaptar a letra ao ritmo";return;}
+  }
+  if(!atual.orig)atual.orig={genero:atual.genero,generoId:g0?g0.id:"",bpm:atual.bpm};
+  if(!atual.suno_style_orig)atual.suno_style_orig=atual.suno_style;
+  if(secoes){marcarHist();Object.keys(secoes).forEach(k=>{if(k in atual.sections&&String(secoes[k]).trim())atual.sections[k]=String(secoes[k]).replace(/\s+$/,"");});syncRefrao();}
+  atual.genero=g1.l;atual.generoId=g1.id;atual.bpm=String(bpm);atual.suno_style=estilo;window._novoGen=null;
+  guardar(atual);render();toast(secoes?"✨ Agora em "+g1.l+", com a letra adaptada":"🎵 Agora em "+g1.l+"! Copie o estilo de novo no passo 3");
+  setTimeout(()=>{const e=$("estilo-txt");if(e)e.scrollIntoView({behavior:"smooth",block:"center"});},80);
+}
 function editarEstilo(v){v=limparEstilo(v);if(!v)return;if(!atual.suno_style_orig)atual.suno_style_orig=atual.suno_style;atual.suno_style=v;guardar(atual);render();toast("✅ Estilo atualizado");}
-function restaurarEstilo(){if(!atual.suno_style_orig)return;atual.suno_style=atual.suno_style_orig;delete atual.suno_style_orig;guardar(atual);render();toast("↩️ Estilo original de volta");}
+function restaurarEstilo(){if(!atual.suno_style_orig)return;atual.suno_style=atual.suno_style_orig;delete atual.suno_style_orig;if(atual.orig){atual.genero=atual.orig.genero;atual.bpm=atual.orig.bpm;if(atual.orig.generoId)atual.generoId=atual.orig.generoId;else delete atual.generoId;delete atual.orig;}guardar(atual);render();toast("↩️ Estilo original de volta");}
 async function ajustarEstilo(btn){
   const pedido=$("estilo-pedido").value.trim();
   if(!pedido){toast("Escreva o que você quer mudar no som","err");return;}
