@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Robô Compositor IA · v30 · 2026-12-22 -->
+<!-- Robô Compositor IA · v31 · 2026-12-22 -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
@@ -134,6 +134,9 @@ a{color:var(--gold2);font-weight:600}
 .pm audio{width:100%;margin-top:6px}
 .pm .pm-nome{font-size:13px;color:var(--mut);margin-top:4px;word-break:break-word}
 .pm .pm-falta{font-size:13.5px;padding:10px 12px;border-radius:12px;background:var(--card2);border:1.5px dashed var(--line)}
+.sync-st{font-size:13.5px;font-weight:700;margin:2px 0 8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sync-st:empty{display:none}
+.sync-st button{font:inherit;font-size:12.5px;font-weight:700;border:1.5px solid var(--line);background:var(--card2);color:var(--txt);border-radius:999px;padding:4px 10px;cursor:pointer}
 .gen-tr{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
 .gen-tr button{font:inherit;font-size:13.5px;font-weight:700;padding:8px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--card2);color:var(--txt);cursor:pointer}
 .gen-tr button.on{background:var(--gold);border-color:var(--gold);color:#1E1A2E}
@@ -350,7 +353,8 @@ a{color:var(--gold2);font-weight:600}
 <!-- Minhas letras -->
 <div class="ov" id="ov-lib" onclick="if(event.target===this)fecharOv('ov-lib')"><div class="sheet">
   <div class="sheet-h"><b>Minhas letras</b><button class="x" onclick="fecharOv('ov-lib')">✕</button></div>
-  <div class="hint">Ficam salvas neste aparelho. Para não perder, use “Baixar todas” de vez em quando.</div>
+  <div class="sync-st" id="sync-st"></div>
+  <div class="hint" id="lib-hint">Ficam salvas neste aparelho. Para não perder, use “Baixar todas” de vez em quando.</div>
   <div id="lib-lista"></div>
   <div class="row" style="margin-top:14px">
     <button class="btn sm" onclick="baixarTodas()">⬇️ Baixar todas (.txt)</button>
@@ -406,7 +410,7 @@ function pedirAjuda(){
     "IA conectada: "+(chave()?"sim":"não")+"\n"+
     "Modelo: "+modelo()+"\n"+
     "Aparelho: "+aparelho+" · "+nav+"\n"+
-    "Versão: v30\n"+
+    "Versão: v31\n"+
     (_ultimoErro?"Último erro: "+_ultimoErro:"");
   window.open("https://wa.me/"+SUPORTE_WHATS+"?text="+encodeURIComponent(msg),"_blank");
 }
@@ -553,6 +557,69 @@ async function tocarDaLib(id){const a=audioEl();
   let ok=false;try{ok=await carregarAudio(id);}catch(e){}
   if(!ok){toast("A música desta letra não está neste aparelho","err");return;}
   a.play().catch(()=>{});}
+
+/* v31 · sincronizar as letras entre aparelhos (mesma chave = mesmas letras) */
+// Preencha com os dados do seu projeto Firebase (Configurações do projeto › Seus apps › Config). Vazio = sem sincronização.
+const FIREBASE={apiKey:"",projectId:""};
+let _syncGaveta=null,_syncTimer=null,_syncRodando=false,_syncDeNovo=false,_syncUlt=0,_syncErro="";
+function syncLigado(){return !!(FIREBASE.apiKey&&FIREBASE.projectId&&chave());}
+async function gavetaId(){if(_syncGaveta&&_syncGaveta.k===chave())return _syncGaveta.id;const id=await sha256("robo-compositor:sync:"+chave());_syncGaveta={k:chave(),id};return id;}
+function apagadas(){try{return JSON.parse(localStorage.getItem("rc_apagadas")||"{}");}catch(e){return {};}}
+function marcarApagada(id){const a=apagadas();a[id]=Date.now();localStorage.setItem("rc_apagadas",JSON.stringify(a));}
+function paraNuvem(l){const c=JSON.parse(JSON.stringify(l));delete c.hist;return c;}
+function mesclar(loc,nuv,apL,apN){
+  const ap={...apN};Object.keys(apL).forEach(k=>{ap[k]=Math.max(ap[k]||0,apL[k]);});
+  const m=new Map();
+  [...nuv,...loc].forEach(l=>{if(!l||!l.id)return;const o=m.get(l.id);if(!o||(l.mod||0)>(o.mod||0)){const h=o&&o.hist;m.set(l.id,h&&!l.hist?{...l,hist:h}:l);}else if(l.hist&&!o.hist)o.hist=l.hist;});
+  const out=[...m.values()].filter(l=>!(ap[l.id]&&ap[l.id]>=(l.mod||0)));
+  out.sort((a,b)=>b.id-a.id);return {letras:out.slice(0,200),ap};}
+function urlDoc(id){return `https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/databases/(default)/documents/gavetas/${id}?key=${FIREBASE.apiKey}`;}
+async function lerNuvem(id){const r=await fetch(urlDoc(id));if(r.status===404)return {letras:[],ap:{},instr:"",ut:null};
+  if(!r.ok)throw new Error("nuvem "+r.status);const d=await r.json(),f=d.fields||{};
+  let pac={};try{pac=JSON.parse((f.dados&&f.dados.stringValue)||"{}");}catch(e){}
+  return {letras:pac.letras||[],ap:pac.apagadas||{},instr:pac.instr||"",ut:d.updateTime||null};}
+async function gravarNuvem(id,pac,ut){
+  const u=urlDoc(id)+(ut?"&currentDocument.updateTime="+encodeURIComponent(ut):"&currentDocument.exists=false");
+  const r=await fetch(u,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:{dados:{stringValue:JSON.stringify(pac)},quando:{integerValue:String(Date.now())},app:{stringValue:"robo-compositor"}}})});
+  if(r.status===400||r.status===409||r.status===412){const t=await r.text();if(/FAILED_PRECONDITION|ALREADY_EXISTS|NOT_FOUND/.test(t))return false;throw new Error("nuvem "+r.status);}
+  if(!r.ok)throw new Error("nuvem "+r.status);return true;}
+async function sincronizar(gravar){
+  if(!syncLigado())return;if(_syncRodando){_syncDeNovo=true;return;}
+  _syncRodando=true;_syncErro="";syncStatusUI("…");
+  try{const id=await gavetaId();
+    for(let tent=0;tent<3;tent++){
+      const n=await lerNuvem(id);
+      const antes=JSON.stringify(letras.map(paraNuvem));
+      const m=mesclar(letras,n.letras,apagadas(),n.ap);
+      letras=m.letras;localStorage.setItem("rc_letras",JSON.stringify(letras));localStorage.setItem("rc_apagadas",JSON.stringify(m.ap));
+      if(n.instr&&!localStorage.getItem("rc_instr")){localStorage.setItem("rc_instr",n.instr);if($("instr"))$("instr").value=n.instr;}
+      $("lib-n").textContent=letras.length;
+      const pac={letras:letras.map(paraNuvem),apagadas:m.ap,instr:localStorage.getItem("rc_instr")||""};
+      const mudouAqui=JSON.stringify(pac.letras)!==JSON.stringify(n.letras)||JSON.stringify(m.ap)!==JSON.stringify(n.ap);
+      if(atual&&!atual.demo){const novo=letras.find(x=>x.id===atual.id);
+        if(!novo){if(JSON.stringify(letras.map(paraNuvem))!==antes){atual=null;render();}}
+        else if((novo.mod||0)>(atual.mod||0)&&!window._edParte&&!window._edTitulo){atual=JSON.parse(JSON.stringify(novo));render();}}
+      if(document.querySelector("#ov-lib.on"))renderLib();
+      if(!mudouAqui&&!gravar){break;}
+      if(!mudouAqui)break;
+      if(JSON.stringify(pac).length>950000){_syncErro="Muitas letras para sincronizar: apague algumas antigas";break;}
+      if(await gravarNuvem(id,pac,n.ut))break;
+    }
+    _syncUlt=Date.now();
+  }catch(e){_syncErro=navigator.onLine===false?"Sem internet — sincroniza quando voltar":"Não consegui sincronizar agora — tento de novo depois";}
+  finally{_syncRodando=false;syncStatusUI();if(_syncDeNovo){_syncDeNovo=false;setTimeout(()=>sincronizar(true),400);}}
+}
+function agendarSync(){if(!syncLigado())return;clearTimeout(_syncTimer);_syncTimer=setTimeout(()=>sincronizar(true),2000);}
+function puxarSync(soSeVelho,forcar){if(!syncLigado())return;if(!forcar&&soSeVelho&&Date.now()-_syncUlt<5000)return;sincronizar(true);}
+function syncStatusUI(estado){const el=$("sync-st");if(!el)return;const h=$("lib-hint");
+  if(!FIREBASE.apiKey||!FIREBASE.projectId){el.innerHTML="";return;}
+  if(!chave()){el.innerHTML="☁️ Conecte a sua IA para sincronizar as letras entre seus aparelhos";if(h)h.style.display="";return;}
+  if(h)h.style.display="none";
+  if(estado==="…"||_syncRodando){el.innerHTML="☁️ Sincronizando…";return;}
+  if(_syncErro){el.innerHTML=`⚠️ ${esc(_syncErro)} <button onclick="sincronizar(true)">Tentar agora</button>`;return;}
+  el.innerHTML=_syncUlt?`☁️ Sincronizado às ${new Date(_syncUlt).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})} · as mesmas letras em todo aparelho com a sua chave <button onclick="sincronizar(true)">Atualizar</button>`:"☁️ Sincronização ligada";}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")puxarSync(true);});
+window.addEventListener("online",()=>puxarSync(false,true));
 let _tt;function toast(m,tipo){if(tipo==="err")_ultimoErro=m;const t=$("toast");t.textContent=m;t.className="toast on"+(tipo==="err"?" err":"");clearTimeout(_tt);_tt=setTimeout(()=>t.className="toast",3200);}
 function abrirOv(id){const o=$(id);o.classList.add("on");const sh=o.querySelector(".sheet");if(sh)sh.scrollTop=0;document.body.style.overflow="hidden";}
 function fecharOv(id){$(id).classList.remove("on");if(!document.querySelector(".ov.on"))document.body.style.overflow="";}
@@ -631,7 +698,7 @@ async function validarChave(){
   b.disabled=true;b.textContent="...";
   try{
     const ids=await buscarModelos(k);
-    localStorage.setItem("rc_key",k);
+    localStorage.setItem("rc_key",k);setTimeout(()=>{_syncGaveta=null;puxarSync(false,true);},300);
     aplicarTipo(ids);
     preencherModelos(ids);
     b.textContent="✓ OK";b.style.background="var(--ok)";statusChave();toast("✅ IA conectada! Pode criar a sua letra.");
@@ -1010,15 +1077,17 @@ Retorne SOMENTE o JSON {"lyrics":"nova letra desta parte com \\n"}`,1000));
 }
 
 // ══════════ MINHAS LETRAS ══════════
-function guardar(l){if(l.demo)return;const i=letras.findIndex(x=>x.id===l.id);if(i>=0)letras[i]=JSON.parse(JSON.stringify(l));else letras.unshift(JSON.parse(JSON.stringify(l)));
-  letras=letras.slice(0,200);try{localStorage.setItem("rc_letras",JSON.stringify(letras));}catch(e){toast("Memória do aparelho cheia — baixe e apague letras antigas","err");}$("lib-n").textContent=letras.length;}
+function guardar(l){if(l.demo)return;l.mod=Date.now();const i=letras.findIndex(x=>x.id===l.id);if(i>=0)letras[i]=JSON.parse(JSON.stringify(l));else letras.unshift(JSON.parse(JSON.stringify(l)));
+  letras=letras.slice(0,200);try{localStorage.setItem("rc_letras",JSON.stringify(letras));}catch(e){toast("Memória do aparelho cheia — baixe e apague letras antigas","err");}$("lib-n").textContent=letras.length;agendarSync();}
 function abrirLib(){
+  syncStatusUI();puxarSync(false,true);renderLib();abrirOv("ov-lib");}
+function renderLib(){
   $("lib-lista").innerHTML=letras.length?letras.map(l=>`<div class="lib-it"><div onclick="abrirLetra(${l.id})" style="cursor:pointer"><b>${esc(l.title)}</b><small>${esc(l.genero)} · ${esc(l.clima)} · ${esc(l.data)}</small></div>
     ${l.temAudio?`<button class="btn sm gold lib-play" id="lp-${l.id}" onclick="tocarDaLib(${l.id})">${_audId===l.id&&_aud&&!_aud.paused?"⏸":"▶️"}</button>`:l.suno_link?`<a class="btn sm gold" href="${esc(l.suno_link)}" target="_blank" rel="noopener" style="text-decoration:none">▶️</a>`:""}
     <button class="btn sm" onclick="abrirLetra(${l.id})">Abrir</button><button class="btn sm" onclick="apagar(${l.id})">🗑</button></div>`).join(""):`<div class="empty">Nenhuma letra ainda. Crie a primeira! 🎵</div>`;
-  abrirOv("ov-lib");}
+}
 function abrirLetra(id){const l=letras.find(x=>x.id===id);if(!l)return;window._edParte=null;window._edTitulo=false;atual=JSON.parse(JSON.stringify(l));fecharOv("ov-lib");render();setTimeout(()=>$("res").scrollIntoView({behavior:"smooth"}),80);}
-function apagar(id){const l=letras.find(x=>x.id===id);if(!l||!confirm('Apagar "'+l.title+'"?'))return;letras=letras.filter(x=>x.id!==id);localStorage.setItem("rc_letras",JSON.stringify(letras));if(l.temAudio){idbDel(id);if(_audId===id)pararAudio();}$("lib-n").textContent=letras.length;abrirLib();}
+function apagar(id){const l=letras.find(x=>x.id===id);if(!l||!confirm('Apagar "'+l.title+'"?'))return;letras=letras.filter(x=>x.id!==id);localStorage.setItem("rc_letras",JSON.stringify(letras));marcarApagada(id);agendarSync();if(l.temAudio){idbDel(id);if(_audId===id)pararAudio();}$("lib-n").textContent=letras.length;abrirLib();}
 function linhaIntro(l){const it=introDe(l.intro);return it?`*Introdução:* solo de ${it.l.toLowerCase()} (instrumental)\n\n`:"";}
 function txtLimpo(l){return `🎵 *${l.title}*\n`+(l.subtitle?`_${l.subtitle}_\n`:"")+"\n"+linhaIntro(l)+l.struct.filter(s=>s!=="Introdução").map(s=>`*${s}*\n${(l.sections[s]||"").trim()}`).join("\n\n");}
 function enviarWhats(){window.open("https://wa.me/?text="+encodeURIComponent(txtLimpo(atual)),"_blank");}
@@ -1113,7 +1182,7 @@ function salvarBackup(){if(!letras.length){toast("Nenhuma letra para salvar","er
 function importarBackup(inp){const f=inp.files&&inp.files[0];if(!f)return;const r=new FileReader();
   r.onload=()=>{try{const d=JSON.parse(r.result);if(d.app!=="robo-compositor"||!Array.isArray(d.letras))throw 0;
     let n=0;d.letras.forEach(l=>{if(l&&l.id&&l.sections&&!letras.some(x=>x.id===l.id)){letras.push(l);n++;}});
-    letras.sort((a,b)=>b.id-a.id);localStorage.setItem("rc_letras",JSON.stringify(letras.slice(0,300)));
+    letras.sort((a,b)=>b.id-a.id);localStorage.setItem("rc_letras",JSON.stringify(letras.slice(0,300)));agendarSync();
     if(d.instr&&!localStorage.getItem("rc_instr")){localStorage.setItem("rc_instr",d.instr);$("instr").value=d.instr;}
     $("lib-n").textContent=letras.length;abrirLib();toast("📥 "+n+" letra(s) importada(s)");
   }catch(e){toast("Esse arquivo não é um backup do Robô Compositor","err");}inp.value="";};
@@ -1204,6 +1273,7 @@ $("lib-n").textContent=letras.length;
   aplicarTipo(lista);preencherModelos(lista);
 }catch(e){}})();
 montarOcasioes();
+setTimeout(()=>puxarSync(false,true),900);
 $("gate-logo").src=document.querySelector("img.logo").src;
 if(precisaCodigo())$("gate").classList.add("on");
 else if(!chave())setTimeout(abrirCfg,600);
