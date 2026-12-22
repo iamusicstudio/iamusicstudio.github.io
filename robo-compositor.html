@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Robô Compositor IA · v32 · 2026-12-22 -->
+<!-- Robô Compositor IA · v33 · 2026-12-22 -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
@@ -134,6 +134,9 @@ a{color:var(--gold2);font-weight:600}
 .pm audio{width:100%;margin-top:6px}
 .pm .pm-nome{font-size:13px;color:var(--mut);margin-top:4px;word-break:break-word}
 .pm .pm-falta{font-size:13.5px;padding:10px 12px;border-radius:12px;background:var(--card2);border:1.5px dashed var(--line)}
+.multi{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--card2);border:1.5px solid var(--line);font-size:13.5px;line-height:1.5}
+.multi>b{display:block;font-size:14.5px;margin-bottom:4px}
+.multi .row{margin-top:10px}
 .sync-st{font-size:13.5px;font-weight:700;margin:2px 0 8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .sync-st:empty{display:none}
 .sync-st button{font:inherit;font-size:12.5px;font-weight:700;border:1.5px solid var(--line);background:var(--card2);color:var(--txt);border-radius:999px;padding:4px 10px;cursor:pointer}
@@ -338,7 +341,12 @@ a{color:var(--gold2);font-weight:600}
     <input type="password" id="gem-key" placeholder="Cole aqui: AIza...">
     <button class="btn gold" id="btn-key" onclick="validarChave()">Conectar</button>
   </div>
-  <div class="hint">🔒 A chave fica salva só neste aparelho. Não compartilhe com ninguém.</div>
+  <div class="hint">🔒 Não compartilhe a sua chave com ninguém. Ela é o que abre as suas letras.</div>
+  <div class="multi">
+    <b>📲 Vai usar no celular e no computador?</b>
+    <div>Use a <b>mesma chave</b> nos dois. Guarde a chave num lugar seguro (o jeito mais fácil é mandar para você mesmo no WhatsApp). No outro aparelho, cole a mesma chave aqui e toque em Conectar: <b>as suas letras aparecem sozinhas</b>.</div>
+    <div id="minha-chave"></div>
+  </div>
   <div class="lbl" style="margin-top:16px">Modelo da IA</div>
   <select id="gem-model" style="width:100%;background:var(--card2);border:1.5px solid var(--line);border-radius:12px;padding:12px" onchange="escolherTipo(this.value)"></select>
   <div class="hint">O <b>Flash</b> é grátis e rápido. O <b>Pro</b> escreve um pouco melhor, mas pode exigir cobrança ativada no Google.</div>
@@ -410,7 +418,7 @@ function pedirAjuda(){
     "IA conectada: "+(chave()?"sim":"não")+"\n"+
     "Modelo: "+modelo()+"\n"+
     "Aparelho: "+aparelho+" · "+nav+"\n"+
-    "Versão: v32\n"+
+    "Versão: v33\n"+
     (_ultimoErro?"Último erro: "+_ultimoErro:"");
   window.open("https://wa.me/"+SUPORTE_WHATS+"?text="+encodeURIComponent(msg),"_blank");
 }
@@ -558,6 +566,14 @@ async function tocarDaLib(id){const a=audioEl();
   if(!ok){toast("A música desta letra não está neste aparelho","err");return;}
   a.play().catch(()=>{});}
 
+
+/* v33 · levar a chave para o outro aparelho */
+function montarMinhaChave(){const el=$("minha-chave");if(!el)return;
+  el.innerHTML=chave()?`<div class="row"><button class="btn sm gold" onclick="copiar(chave(),'Chave copiada! Guarde num lugar seguro')">📋 Copiar minha chave</button><button class="btn sm" onclick="mandarChaveWhats()">💬 Mandar para mim no WhatsApp</button></div>`:"";}
+function mandarChaveWhats(){
+  if(!confirm("Vai abrir o WhatsApp com a sua chave. Mande SÓ para você mesmo (na conversa \"Você\" / com o seu próprio número). Nunca mande para outra pessoa. Continuar?"))return;
+  const t="🔑 Minha chave do Robô Compositor IA (NÃO compartilhe):\n"+chave()+"\n\nNo outro aparelho: abra o robô › ⚙️ Configuração › cole esta chave › Conectar. As letras aparecem sozinhas.";
+  window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank");}
 /* v31 · sincronizar as letras entre aparelhos (mesma chave = mesmas letras) */
 // Preencha com os dados do seu projeto Firebase (Configurações do projeto › Seus apps › Config). Vazio = sem sincronização.
 const FIREBASE={apiKey:"AIzaSyCNs4ynOUY9OMf5eQSntseXG5fyjkzP53I",projectId:"robo-compositor"};
@@ -590,7 +606,9 @@ async function sincronizar(gravar){
     for(let tent=0;tent<3;tent++){
       const n=await lerNuvem(id);
       const antes=JSON.stringify(letras.map(paraNuvem));
+      const idsAntes=new Set(letras.map(l=>l.id));
       const m=mesclar(letras,n.letras,apagadas(),n.ap);
+      const chegaram=m.letras.filter(l=>!idsAntes.has(l.id)).length;if(chegaram&&tent===0)toast("☁️ "+chegaram+(chegaram>1?" letras chegaram":" letra chegou")+" do seu outro aparelho");
       letras=m.letras;localStorage.setItem("rc_letras",JSON.stringify(letras));localStorage.setItem("rc_apagadas",JSON.stringify(m.ap));
       if(n.instr&&!localStorage.getItem("rc_instr")){localStorage.setItem("rc_instr",n.instr);if($("instr"))$("instr").value=n.instr;}
       $("lib-n").textContent=letras.length;
@@ -698,7 +716,7 @@ async function validarChave(){
   b.disabled=true;b.textContent="...";
   try{
     const ids=await buscarModelos(k);
-    localStorage.setItem("rc_key",k);setTimeout(()=>{_syncGaveta=null;puxarSync(false,true);},300);
+    localStorage.setItem("rc_key",k);montarMinhaChave();setTimeout(()=>{_syncGaveta=null;puxarSync(false,true);},300);
     aplicarTipo(ids);
     preencherModelos(ids);
     b.textContent="✓ OK";b.style.background="var(--ok)";statusChave();toast("✅ IA conectada! Pode criar a sua letra.");
@@ -1193,7 +1211,7 @@ function baixarTxt(l){baixar((l.title||"letra").replace(/[^\wÀ-ú -]/g,"").trim
 function baixarTodas(){if(!letras.length){toast("Nenhuma letra para baixar","err");return;}baixar("minhas-letras.txt",letras.map(txtDe).join("\n\n════════════════════\n\n"));}
 
 // ══════════ CONFIGURAÇÕES ══════════
-function abrirCfg(){$("gem-key").value=chave();const b=$("btn-key");if(chave()){b.textContent="✓ OK";b.style.background="var(--ok)";}else{b.textContent="Conectar";b.style.background="";}abrirOv("ov-cfg");}
+function abrirCfg(){montarMinhaChave();$("gem-key").value=chave();const b=$("btn-key");if(chave()){b.textContent="✓ OK";b.style.background="var(--ok)";}else{b.textContent="Conectar";b.style.background="";}abrirOv("ov-cfg");}
 function salvarInstr(){localStorage.setItem("rc_instr",$("instr").value.trim());toast("✅ Instruções salvas");}
 
 
