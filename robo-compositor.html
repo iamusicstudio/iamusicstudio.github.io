@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Robô Compositor IA · v26 · 2026-12-22 -->
+<!-- Robô Compositor IA · v27 · 2026-12-22 -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
@@ -128,6 +128,13 @@ a{color:var(--gold2);font-weight:600}
 .alt .ot{font-size:12.5px;font-weight:700;color:var(--gold2)}
 .rw{display:none;padding:0 14px 14px}
 .rw.on{display:block}
+.mic{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:8px;padding:11px 14px;border-radius:14px;border:1.5px dashed var(--gold);background:transparent;color:var(--txt);font:inherit;font-weight:700;font-size:14.5px;cursor:pointer}
+.mic svg{width:20px;height:20px;stroke:var(--gold2);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mic.on{border-style:solid;border-color:#E0455B;background:rgba(224,69,91,.1);animation:micp 1.2s ease-in-out infinite}
+.mic.on svg{stroke:#E0455B}
+@keyframes micp{50%{box-shadow:0 0 0 7px rgba(224,69,91,.12)}}
+.mic-ao{font-size:13.5px;opacity:.75;font-style:italic;min-height:0;margin-top:4px}
+@media (prefers-reduced-motion:reduce){.mic.on{animation:none}}
 .rw textarea{min-height:64px;font-size:14.5px}
 .ed{padding:0 14px 14px}
 .ed textarea{font-size:16px;line-height:1.75;min-height:160px}
@@ -251,16 +258,19 @@ a{color:var(--gold2);font-weight:600}
     <div id="campo-ideia">
       <div class="lbl">Conte a história da música</div>
       <textarea id="ideia" placeholder="Ex.: música para o aniversário de 30 anos da Ana, minha esposa. Nos conhecemos num show em 2015, ela ama praia e tem uma risada que contagia..."></textarea>
+      <button type="button" class="mic" id="mic-ideia" onclick="falar('ideia')"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg><span>Falar em vez de escrever</span></button><div class="mic-ao" id="micao-ideia"></div>
       <div class="hint">Quanto mais detalhes reais (nomes, lugares, momentos), melhor a letra.</div>
     </div>
     <div id="campo-comeco" style="display:none">
       <div class="lbl">Cole o começo que você já tem</div>
       <textarea id="comeco" placeholder="Ex.: Eu te vi chegar naquele fim de tarde / O sol se escondendo e eu sem coragem..."></textarea>
+      <button type="button" class="mic" id="mic-comeco" onclick="falar('comeco')"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg><span>Falar em vez de escrever</span></button><div class="mic-ao" id="micao-comeco"></div>
       <div class="hint">O robô mantém o seu trecho exatamente como está e completa a música.</div>
     </div>
     <div id="campo-inspira" style="display:none">
       <div class="lbl">Cole uma letra de referência</div>
       <textarea id="inspira" placeholder="Cole aqui uma letra que tem a emoção que você quer..."></textarea>
+      <button type="button" class="mic" id="mic-inspira" onclick="falar('inspira')"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg><span>Falar em vez de escrever</span></button><div class="mic-ao" id="micao-inspira"></div>
       <div class="hint">Cria uma letra 100% nova, com a mesma emoção e o mesmo tema — sem copiar nenhuma frase.</div>
     </div>
     <div class="lbl">Título (opcional)</div>
@@ -386,7 +396,7 @@ function pedirAjuda(){
     "IA conectada: "+(chave()?"sim":"não")+"\n"+
     "Modelo: "+modelo()+"\n"+
     "Aparelho: "+aparelho+" · "+nav+"\n"+
-    "Versão: v26\n"+
+    "Versão: v27\n"+
     (_ultimoErro?"Último erro: "+_ultimoErro:"");
   window.open("https://wa.me/"+SUPORTE_WHATS+"?text="+encodeURIComponent(msg),"_blank");
 }
@@ -469,6 +479,33 @@ try{Object.assign(sel,JSON.parse(localStorage.getItem("rc_sel")||"{}"));}catch(e
 // ══════════ UI BÁSICA ══════════
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+/* v27 · ditado por voz nos campos da história */
+let _rec=null,_recId=null,_recOn=false;
+function falar(id){
+  if(_recOn){const mesmo=_recId===id;pararFala();if(mesmo)return;}
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){toast("Este navegador não tem ditado. Use o microfone 🎤 do teclado do celular.","err");return;}
+  _recId=id;_recOn=true;micUI(true);
+  const iniciar=()=>{
+    const r=new SR();_rec=r;r.lang="pt-BR";r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+    r.onresult=e=>{let fin="",tmp="";for(let k=e.resultIndex;k<e.results.length;k++){const t=e.results[k][0].transcript;if(e.results[k].isFinal)fin+=t;else tmp+=t;}
+      if(fin.trim())juntarFala(id,fin);$("micao-"+id).textContent=tmp?"🎙️ "+tmp:"";};
+    r.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"){toast("Permita o uso do microfone para este site e toque de novo.","err");pararFala();}
+      else if(e.error==="network"){toast("O ditado precisa de internet. Confira a conexão.","err");pararFala();}
+      else if(e.error==="audio-capture"){toast("Não achei o microfone do aparelho.","err");pararFala();}};
+    r.onend=()=>{if(_recOn&&_recId===id){try{iniciar();}catch(_){pararFala();}}};
+    try{r.start();}catch(_){pararFala();}
+  };
+  iniciar();toast("🎙️ Pode falar… toque de novo para parar");
+}
+function juntarFala(id,t){const el=$(id);t=t.trim();if(!t)return;
+  let v=el.value.replace(/\s+$/,"");
+  const novaFrase=!v||/[.!?]$/.test(v);
+  if(novaFrase)t=t.charAt(0).toUpperCase()+t.slice(1);
+  el.value=v?(v+(/[.!?,;:]$/.test(v)?" ":", ")+t):t;el.dispatchEvent(new Event("input"));el.scrollTop=el.scrollHeight;}
+function pararFala(){_recOn=false;const id=_recId;if(_rec){try{_rec.onend=null;_rec.stop();}catch(_){}}_rec=null;if(id){micUI(false,id);$("micao-"+id).textContent="";}}
+function micUI(on,id){id=id||_recId;const b=$("mic-"+id);if(!b)return;b.classList.toggle("on",on);b.querySelector("span").textContent=on?"Ouvindo… toque para parar":"Falar em vez de escrever";}
 let _tt;function toast(m,tipo){if(tipo==="err")_ultimoErro=m;const t=$("toast");t.textContent=m;t.className="toast on"+(tipo==="err"?" err":"");clearTimeout(_tt);_tt=setTimeout(()=>t.className="toast",3200);}
 function abrirOv(id){const o=$(id);o.classList.add("on");const sh=o.querySelector(".sheet");if(sh)sh.scrollTop=0;document.body.style.overflow="hidden";}
 function fecharOv(id){$(id).classList.remove("on");if(!document.querySelector(".ov.on"))document.body.style.overflow="";}
@@ -487,7 +524,7 @@ function montarForm(){
   $("c-voz").innerHTML=[["m","Masculina"],["f","Feminina"]].map(([v,l])=>`<button class="chip${sel.voz===v?" on":""}" style="padding:12px" onclick="sel.voz='${v}';salvarSel();montarForm()">${l}</button>`).join("");
 }
 function setModo(m){modo=m;document.querySelectorAll("#modos .tab").forEach(b=>b.classList.toggle("on",b.dataset.m===m));
-  ["ideia","comeco","inspira"].forEach(x=>$("campo-"+x).style.display=x===m?"":"none");}
+  if(_recOn)pararFala();["ideia","comeco","inspira"].forEach(x=>$("campo-"+x).style.display=x===m?"":"none");}
 
 // ══════════ IA (Gemini) ══════════
 function chave(){return localStorage.getItem("rc_key")||"";}
