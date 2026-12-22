@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Robô Compositor IA · v19 · 2026-12-21 -->
+<!-- Robô Compositor IA · v20 · 2026-12-21 -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
@@ -307,7 +307,7 @@ a{color:var(--gold2);font-weight:600}
   </div>
   <div class="hint">🔒 A chave fica salva só neste aparelho. Não compartilhe com ninguém.</div>
   <div class="lbl" style="margin-top:16px">Modelo da IA</div>
-  <select id="gem-model" style="width:100%;background:var(--card2);border:1.5px solid var(--line);border-radius:12px;padding:12px" onchange="localStorage.setItem('rc_model',this.value)"></select>
+  <select id="gem-model" style="width:100%;background:var(--card2);border:1.5px solid var(--line);border-radius:12px;padding:12px" onchange="localStorage.setItem('rc_model',this.value);localStorage.setItem('rc_model_manual','1')"></select>
   <div class="hint">O <b>Flash</b> é grátis e rápido. O <b>Pro</b> escreve um pouco melhor, mas pode exigir cobrança ativada no Google.</div>
   <label class="sw"><span>✍️ Revisão automática da letra<small>A IA confere rima e métrica antes de mostrar (mais lento, letra melhor)</small></span><input type="checkbox" id="rev" onchange="localStorage.setItem('rc_rev',this.checked?'1':'0')"></label>
   <div class="lbl" style="margin-top:18px">📝 Minhas instruções (opcional)</div>
@@ -376,7 +376,7 @@ function pedirAjuda(){
     "IA conectada: "+(chave()?"sim":"não")+"\n"+
     "Modelo: "+modelo()+"\n"+
     "Aparelho: "+aparelho+" · "+nav+"\n"+
-    "Versão: v19\n"+
+    "Versão: v20\n"+
     (_ultimoErro?"Último erro: "+_ultimoErro:"");
   window.open("https://wa.me/"+SUPORTE_WHATS+"?text="+encodeURIComponent(msg),"_blank");
 }
@@ -476,6 +476,7 @@ function ordenarModelos(ids){
 }
 function rotuloModelo(id){return /flash/.test(id)?" (grátis)":/pro/.test(id)?" (melhor, pode ser pago)":"";}
 function preencherModelos(lista){
+  if(!chave()){$("gem-model").innerHTML='<option>Escolhido automaticamente ao conectar</option>';return;}
   const at=modelo();const ids=[...new Set([at,...lista])].filter(Boolean);
   $("gem-model").innerHTML=ids.map(id=>`<option value="${esc(id)}"${id===at?" selected":""}>${esc(id)}${rotuloModelo(id)}</option>`).join("");
 }
@@ -486,7 +487,7 @@ async function buscarModelos(k){
   const ids=(d.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes("generateContent")).map(m=>m.name.replace("models/",""))
     .filter(id=>/^gemini-/.test(id)&&/(flash|pro)/.test(id)&&!/(tts|image|audio|live|embedding|vision|thinking-exp|computer|robotics|native)/.test(id));
   const ord=ordenarModelos(ids);
-  localStorage.setItem("rc_models",JSON.stringify(ord));
+  localStorage.setItem("rc_models",JSON.stringify(ord));localStorage.setItem("rc_models_at",String(Date.now()));
   return ord;
 }
 async function validarChave(){
@@ -496,7 +497,7 @@ async function validarChave(){
   try{
     const ids=await buscarModelos(k);
     localStorage.setItem("rc_key",k);
-    if(!localStorage.getItem("rc_model")||!ids.includes(modelo())){if(ids[0])localStorage.setItem("rc_model",ids[0]);}
+    if(ids[0]){localStorage.setItem("rc_model",ids[0]);localStorage.removeItem("rc_model_manual");}
     preencherModelos(ids);
     b.textContent="✓ OK";b.style.background="var(--ok)";statusChave();toast("✅ IA conectada! Pode criar a sua letra.");
     setTimeout(()=>fecharOv("ov-cfg"),900);
@@ -884,6 +885,13 @@ preencherModelos(listaModelos());
 $("rev").checked=localStorage.getItem("rc_rev")!=="0";
 $("instr").value=localStorage.getItem("rc_instr")||"";
 $("lib-n").textContent=letras.length;
+(async()=>{try{
+  if(!chave())return;
+  const velho=Date.now()-Number(localStorage.getItem("rc_models_at")||0)>864e5;
+  const lista=velho||!listaModelos().length?await buscarModelos(chave()):listaModelos();
+  if(lista[0]&&(!localStorage.getItem("rc_model_manual")||!lista.includes(modelo())))localStorage.setItem("rc_model",lista[0]);
+  preencherModelos(lista);
+}catch(e){}})();
 montarOcasioes();
 $("gate-logo").src=document.querySelector("img.logo").src;
 if(precisaCodigo())$("gate").classList.add("on");
