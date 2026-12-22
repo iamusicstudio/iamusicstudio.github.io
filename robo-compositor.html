@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Robô Compositor IA · v14 · 2026-12-21 -->
+<!-- Robô Compositor IA · v15 · 2026-12-21 -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
@@ -284,7 +284,7 @@ function pedirAjuda(){
     "IA conectada: "+(chave()?"sim":"não")+"\n"+
     "Modelo: "+modelo()+"\n"+
     "Aparelho: "+aparelho+" · "+nav+"\n"+
-    "Versão: v14\n"+
+    "Versão: v15\n"+
     (_ultimoErro?"Último erro: "+_ultimoErro:"");
   window.open("https://wa.me/"+SUPORTE_WHATS+"?text="+encodeURIComponent(msg),"_blank");
 }
@@ -421,9 +421,10 @@ function traduzErro(m){m=String(m||"");
 async function ia(prompt,maxTok){
   const k=chave();if(!k){abrirCfg();throw new Error("Conecte a sua IA primeiro");}
   const instr=localStorage.getItem("rc_instr")||"";
+  const FAMILIA="REGRAS FIXAS DO ROBÔ COMPOSITOR (valem sempre): letras para toda a família, sem palavrão, baixo calão, duplo sentido ou conteúdo sexual; sem gírias como \"mano\", \"véi\", \"parça\", \"brother\"; palavras simples e bonitas do dia a dia; rima em todos os versos (AABB ou ABAB); história com sentido, com início, meio e fim.";
   const corpo={contents:[{role:"user",parts:[{text:prompt}]}],
     generationConfig:{temperature:0.9,maxOutputTokens:Math.max(8192,(maxTok||2000)*4),responseMimeType:"application/json"}};
-  if(instr)corpo.systemInstruction={parts:[{text:"PREFERÊNCIAS FIXAS DO COMPOSITOR (siga sempre):\n"+instr+"\n\nO formato de resposta pedido (JSON) tem prioridade sobre qualquer formato citado acima."}]};
+  corpo.systemInstruction={parts:[{text:FAMILIA+(instr?"\n\nPREFERÊNCIAS DO COMPOSITOR (siga sempre):\n"+instr:"")+"\n\nO formato de resposta pedido (JSON) tem prioridade sobre qualquer formato citado acima."}]};
   const tentar=async(m)=>{
     const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+m+":generateContent?key="+encodeURIComponent(k),
       {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(corpo)});
@@ -506,17 +507,19 @@ ESPECIFICAÇÕES
 • Seções, nesta ordem: ${secs.join(" › ")}
 ${titulo?`• Título obrigatório: "${titulo}"\n`:""}${sel.extras.length?`• Toques especiais: ${sel.extras.join(", ")}\n`:""}• Tamanho: ${tam.nota}
 
-LINGUAGEM
+LINGUAGEM — MÚSICA DE FAMÍLIA
+• Letra para toda a família: PROIBIDO palavrão, palavras de baixo calão, duplo sentido, conteúdo sexual, violência, bebida ou drogas como assunto principal.
+• PROIBIDO gírias e "palavreado": "mano", "véi", "parça", "brother", "tipo assim", "top", "lacra", "story", "feed", "tô on", "crush", "bagulho".
 • Proibido linguagem antiga ou rebuscada ("ó coração", "teus olhos", "doce amor", "ardente paixão", "alma ferida").
-• Proibido gírias de internet forçadas ("lacra", "story", "feed", "tô on").
-• Português natural do dia a dia, que soe bem CANTADO; vocabulário que combine com o gênero ${g.l}.
+• Use palavras simples do dia a dia, bonitas e respeitosas, que qualquer pessoa entende e que soem bem CANTADAS; vocabulário que combine com o gênero ${g.l}.
 
 REGRAS DE OURO
-• Conte uma história com um conflito interno (medo, orgulho, dúvida, saudade) — o ouvinte precisa pensar "isso sou eu".
+• A letra conta UMA HISTÓRIA BONITA E COM SENTIDO, com INÍCIO, MEIO E FIM: começa apresentando as pessoas e a situação, no meio traz as lembranças, os sentimentos e uma virada, e no fim fecha com a mensagem principal (o agradecimento, a declaração, o pedido, a homenagem). Na maioria das vezes, é uma história de amor (de casal, de família, de amizade).
+• A história tem um conflito ou emoção verdadeira (saudade, medo de perder, gratidão, orgulho, superação) — o ouvinte precisa pensar "isso sou eu".
 • Se o usuário deu nomes, datas, lugares ou detalhes reais, USE-OS na letra de forma natural.
 • Mostre a emoção com cenas concretas, não com frases genéricas.
 • Siga EXATAMENTE a ordem das seções pedida. Introdução: 2 a 4 linhas que abrem o clima (pode ser falada ou cantada). Verso 1 apresenta a história; Verso 2 avança (nunca repete a mesma ideia); Refrão é o gancho simples que qualquer um canta na primeira vez; Verso 3 traz uma lembrança ou virada nova; Pré-Refrão aumenta a emoção e prepara a volta do refrão; Refrão 2 (e Refrão 3, se houver) é IDÊNTICO ao Refrão, palavra por palavra — o refrão nunca muda; o que muda são os versos, que são sempre novos (a música não repete a primeira parte inteira); Ponte (se houver) é a virada final; Verso Final fecha a história com a mensagem principal.
-• RIMA: toda seção com esquema AABB ou ABAB, sem verso solto. Versos da mesma seção com número de sílabas parecido (±2).
+• RIMA É PRIORIDADE MÁXIMA: toda seção com esquema AABB ou ABAB, do começo ao fim, sem nenhum verso solto; um verso puxa o outro pela rima. Prefira rimas ricas e naturais (nunca forçadas). Versos da mesma seção com número de sílabas parecido (±2), para caber na melodia.
 • Zero verso de enchimento.
 
 ESTILO PARA O SUNO
@@ -543,7 +546,7 @@ RESPOSTA: somente JSON válido, sem markdown:
 async function revisar(p,info){
   try{
     const prompt=`Você é um letrista profissional brasileiro e revisor exigente. Revise a letra abaixo (${info}) e devolva uma versão MELHOR.
-Confira e corrija seção por seção: 1) rima no esquema AABB ou ABAB, sem rimas pobres ou forçadas; 2) métrica parecida entre versos da mesma seção (±2 sílabas); 3) prosódia natural quando CANTADA em português do Brasil; 4) troque clichês por imagens concretas; 5) refrão com gancho forte e fácil de cantar, refrão final com 1-2 linhas diferentes; 6) a história avança sem repetir ideias.
+Confira e corrija seção por seção: 1) rima no esquema AABB ou ABAB, sem rimas pobres ou forçadas; 2) métrica parecida entre versos da mesma seção (±2 sílabas); 3) prosódia natural quando CANTADA em português do Brasil; 4) troque clichês por imagens concretas; 5) refrão com gancho forte e fácil de cantar, e as repetições do refrão IDÊNTICAS ao Refrão; 6) linguagem de família: sem palavrão, baixo calão, duplo sentido ou gírias como "mano", "véi", "parça"; 7) a história tem início, meio e fim e avança sem repetir ideias.
 Mantenha o tema, os nomes, o título e AS MESMAS SEÇÕES (mesmos nomes).
 LETRA ATUAL: ${JSON.stringify({title:p.title,sections:p.sections})}
 Retorne SOMENTE o JSON {"title":"...","sections":{...mesmas chaves...}}`;
