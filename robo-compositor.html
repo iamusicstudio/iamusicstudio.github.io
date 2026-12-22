@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Robô Compositor IA · v22 · 2026-12-21 -->
+<!-- Robô Compositor IA · v23 · 2026-12-22 -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
@@ -271,6 +271,8 @@ a{color:var(--gold2);font-weight:600}
   <div class="lbl">Estilo</div>
   <div class="chips" id="c-genero"></div>
 
+  <div class="lbl" style="margin-top:20px">Introdução instrumental <span style="font-weight:500">(opcional, sem letra)</span></div>
+  <div class="chips" id="c-intro"></div>
   <div class="lbl" style="margin-top:20px">Clima</div>
   <div class="chips" id="c-clima"></div>
 
@@ -383,7 +385,7 @@ function pedirAjuda(){
     "IA conectada: "+(chave()?"sim":"não")+"\n"+
     "Modelo: "+modelo()+"\n"+
     "Aparelho: "+aparelho+" · "+nav+"\n"+
-    "Versão: v22\n"+
+    "Versão: v23\n"+
     (_ultimoErro?"Último erro: "+_ultimoErro:"");
   window.open("https://wa.me/"+SUPORTE_WHATS+"?text="+encodeURIComponent(msg),"_blank");
 }
@@ -430,9 +432,9 @@ const RITMOS=[{id:"70",l:"Lento"},{id:"90",l:"Moderado"},{id:"110",l:"Animado"},
 function bpmReal(){const g=GENEROS.find(x=>x.id===sel.genero)||{};const i=RITMOS.findIndex(r=>r.id===sel.ritmo);return g.bpm&&i>=0?g.bpm[i]:Number(sel.ritmo)||90;}
 const TAMANHOS={
  jingle:{l:"Jingle (~1 min)",secs:["Verso 1","Refrão","Verso 2","Refrão 2"],nota:"JINGLE de cerca de 1 minuto: versos de 2 a 4 linhas curtas, refrão de 2 a 4 linhas com o nome da marca ou da pessoa e uma frase fácil de lembrar. Direto, alegre e fácil de cantar junto."},
- curta:{l:"Curta (~2 min)",secs:["Introdução","Verso 1","Refrão","Verso 2","Refrão 2"],nota:"Estrutura enxuta, seções de 4 linhas."},
- normal:{l:"Normal (~3 min)",secs:["Introdução","Verso 1","Verso 2","Refrão","Verso 3","Pré-Refrão","Refrão 2","Verso Final"],nota:"Seções de 4 a 8 linhas."},
- longa:{l:"Longa (~4 min)",secs:["Introdução","Verso 1","Verso 2","Refrão","Verso 3","Pré-Refrão","Refrão 2","Ponte","Refrão 3","Verso Final"],nota:"Música elaborada, seções de 6 a 8 linhas."},
+ curta:{l:"Curta (~2 min)",secs:["Verso 1","Refrão","Verso 2","Refrão 2"],nota:"Estrutura enxuta, seções de 4 linhas."},
+ normal:{l:"Normal (~3 min)",secs:["Verso 1","Verso 2","Refrão","Verso 3","Pré-Refrão","Refrão 2","Verso Final"],nota:"Seções de 4 a 8 linhas."},
+ longa:{l:"Longa (~4 min)",secs:["Verso 1","Verso 2","Refrão","Verso 3","Pré-Refrão","Refrão 2","Ponte","Refrão 3","Verso Final"],nota:"Música elaborada, seções de 6 a 8 linhas."},
 };
 const EXTRAS=[
  {l:"Violão",en:"fingerpicked acoustic guitar"},{l:"Sanfona",en:"accordion"},{l:"Piano",en:"grand piano"},
@@ -442,7 +444,18 @@ const EXTRAS=[
 const SUNO_TAG={"Introdução":"[Intro]","Intro":"[Intro]","Verso 1":"[Verse 1]","Verso 2":"[Verse 2]","Verso 3":"[Verse 3]","Verso Final":"[Outro]","Pré-Refrão":"[Pre-Chorus]","Pré-Refrão 2":"[Pre-Chorus]","Refrão":"[Chorus]","Refrão 2":"[Chorus]","Refrão 3":"[Chorus]","Refrão Final":"[Final Chorus]","Ponte":"[Bridge]","Bridge":"[Bridge]","Outro":"[Outro]"};
 
 // ══════════ ESTADO ══════════
-let modo="ideia", sel={genero:"sertanejo",clima:"romantico",voz:"m",timbre:"",ritmo:"90",tam:"normal",extras:[]};
+let modo="ideia", sel={genero:"sertanejo",clima:"romantico",voz:"m",timbre:"",ritmo:"90",tam:"normal",extras:[],intro:""};
+const INTROS=[
+ {id:"",l:"Sem introdução"},
+ {id:"violao",l:"Violão dedilhado",en:"Emotional fingerpicked acoustic guitar solo intro"},
+ {id:"piano",l:"Piano",en:"Soft emotional piano solo intro"},
+ {id:"guitarra",l:"Guitarra",en:"Melodic electric guitar solo intro"},
+ {id:"sanfona",l:"Sanfona",en:"Emotional accordion solo intro"},
+ {id:"cavaquinho",l:"Cavaquinho",en:"Cavaquinho solo intro"},
+ {id:"teclado",l:"Teclado",en:"Soft rhodes electric piano intro"},
+ {id:"sax",l:"Saxofone",en:"Smooth saxophone solo intro"},
+];
+function introDe(id){return INTROS.find(x=>x.id===id&&x.id);}
 let atual=null; // {id,title,subtitle,key,chords,sections,struct,suno_style,info,genero,clima,voz,data}
 let letras=[];
 try{letras=JSON.parse(localStorage.getItem("rc_letras")||"[]");}catch(e){letras=[];}
@@ -463,6 +476,7 @@ function chips(el,lista,chave,multi){
     salvarSel();chips(el,lista,chave,multi);});
 }
 function montarForm(){
+  if(sel.intro===undefined)sel.intro="";chips("c-intro",INTROS,"intro");
   chips("c-genero",GENEROS,"genero");chips("c-clima",CLIMAS,"clima");chips("c-timbre",TIMBRES,"timbre");
   chips("c-ritmo",RITMOS,"ritmo");chips("c-tam",Object.entries(TAMANHOS).map(([id,v])=>({id,l:v.l})),"tam");chips("c-extras",EXTRAS,"extras",true);
   $("c-voz").innerHTML=[["m","Masculina"],["f","Feminina"]].map(([v,l])=>`<button class="chip${sel.voz===v?" on":""}" style="padding:12px" onclick="sel.voz='${v}';salvarSel();montarForm()">${l}</button>`).join("");
@@ -578,7 +592,8 @@ function estiloSuno(){
   const ex=sel.extras.map(l=>(EXTRAS.find(x=>x.l===l)||{}).en).filter(Boolean);
   const bpm=bpmReal();
   const din=sel.tam==="jingle"?"short advertising jingle, about 60 seconds, catchy hook":"soft intro, building verses, chorus lift, instrumental break, emotional outro";
-  const partes=[g.en,c.en,voz,bpm+" BPM",g.ins,ex.join(", "),din,g.pr,"brazilian portuguese lyrics, clear vocals, professional studio quality, radio-ready mix"];
+  const it=introDe(sel.intro);
+  const partes=[g.en,c.en,voz,bpm+" BPM",g.ins,ex.join(", "),it?it.en.toLowerCase():"",din,g.pr,"brazilian portuguese lyrics, clear vocals, professional studio quality, radio-ready mix"];
   let s=[...new Set(partes.filter(Boolean).join(", ").split(",").map(x=>x.trim()).filter(Boolean))].join(", ");
   return s.length>1000?s.slice(0,997)+"...":s;
 }
@@ -642,7 +657,7 @@ MÉTODO DE ESCRITA
 2. Linguagem: português do dia a dia, natural e cantável. Música de família: sem palavrão, baixo calão, duplo sentido ou gírias ("mano", "véi", "parça", "brother", "top", "crush"). Nada de linguagem antiga ("ó coração", "teus olhos", "doce amor").
 3. Métrica: versos de tamanho equilibrado (mesma seção com sílabas parecidas, ±2), para o vocal não correr nem embolar. Frases que caibam numa respiração.
 4. Rima: todos os versos rimam (AABB ou ABAB), com rimas harmônicas e orgânicas — priorize a sonoridade cantada, nunca rimas forçadas.
-5. Papel de cada parte: Introdução = 2 a 4 linhas que abrem o clima; Verso 1 apresenta; Verso 2 avança (sem repetir ideia); Refrão = gancho simples que todo mundo canta na primeira vez; Verso 3 traz uma lembrança ou virada nova; Pré-Refrão aumenta a emoção e prepara a volta do refrão; Ponte (se houver) é a virada final; Verso Final fecha a história.
+5. Papel de cada parte: (a introdução é só instrumental, SEM letra — não escreva introdução) Verso 1 apresenta; Verso 2 avança (sem repetir ideia); Refrão = gancho simples que todo mundo canta na primeira vez; Verso 3 traz uma lembrança ou virada nova; Pré-Refrão aumenta a emoção e prepara a volta do refrão; Ponte (se houver) é a virada final; Verso Final fecha a história.
 6. Revisão antes de entregar: confira rima, métrica, ortografia, concordância e acentuação ("a gente", "disfarçando", "traz"). ${modo==="comeco"?"No trecho do cliente, corrija só ortografia, concordância e acentuação, mantendo a intenção e as palavras dele.":""}
 
 ESTILO PARA O SUNO ("suno_style")
@@ -661,7 +676,7 @@ RESPOSTA: somente JSON válido, sem markdown:
     const struct=secs.filter(s=>typeof p.sections[s]==="string").concat(Object.keys(p.sections).filter(s=>!secs.includes(s)));
     atual={id:Date.now(),title:p.title||titulo||"Sem título",subtitle:p.subtitle||"",key:p.key||"",chords:p.chords||"",
       sections:p.sections,struct,suno_style:estiloFinal(p.suno_style,ocAtivo()),ocasiao:ocAtivo(),
-      genero:g.l,clima:c.l,voz:vozL,bpm:String(bpm),data:new Date().toLocaleDateString("pt-BR"),
+      intro:sel.intro||"",genero:g.l,clima:c.l,voz:vozL,bpm:String(bpm),data:new Date().toLocaleDateString("pt-BR"),
       ajustes:Array.isArray(p.ajustes)?p.ajustes.filter(x=>typeof x==="string").slice(0,4):[],observacao:typeof p.observacao==="string"?p.observacao:""};
     guardar(atual);render();toast("🎵 Letra pronta!");
     setTimeout(()=>$("res").scrollIntoView({behavior:"smooth"}),100);
@@ -703,8 +718,10 @@ function carregando(on,t){
 
 // ══════════ RESULTADO ══════════
 function letraSuno(){
-  const out=[];let quebra=false;
+  const out=[];let quebra=false;const it=introDe(atual.intro);
+  if(it)out.push("[Intro]\n["+it.en+"]");
   atual.struct.forEach((s,i)=>{
+    if(s==="Introdução"||s==="Intro")return; // letras antigas: introdução falada não vai mais para o Suno
     out.push((SUNO_TAG[s]||"["+s+"]")+"\n"+(atual.sections[s]||"").trim());
     if(!quebra&&s==="Refrão"&&atual.struct[i+1]&&/^Verso/.test(atual.struct[i+1])){out.push("[Instrumental Break]");quebra=true;}
   });
@@ -718,7 +735,9 @@ function render(){
   <div class="card">${atual.demo?`<div class="demo-tag">EXEMPLO</div><div class="hint" style="margin-bottom:8px">Assim fica a letra que o robô entrega. Conecte a sua IA grátis para criar a sua. <button class="btn sm gold" onclick="abrirCfg()">Conectar</button></div>`:""}
     ${atual.hist&&atual.hist.length?`<button class="btn sm" style="float:right" onclick="desfazer()">↩️ Desfazer</button>`:""}${window._edTitulo&&!atual.demo?`<div class="row" style="flex-wrap:nowrap"><input type="text" id="ed-titulo" value="${esc(atual.title)}" style="font-size:18px;font-weight:800"><button class="btn sm gold" onclick="salvarTitulo()">Salvar</button></div>`:`<div class="title">${esc(atual.title)} ${atual.demo?"":`<button class="btn sm" style="vertical-align:middle" onclick="window._edTitulo=true;render()">✍️</button>`}</div>`}${atual.subtitle?`<div class="sub">${esc(atual.subtitle)}</div>`:""}
     <div class="meta"><span>${esc(atual.genero)}</span><span>${esc(atual.clima)}</span><span>${esc(atual.voz)}</span><span>${esc(atual.bpm)} BPM</span>${atual.key?`<span>Tom: ${esc(atual.key)}</span>`:""}${atual.chords?`<span>${esc(atual.chords)}</span>`:""}</div></div>
-  ${atual.struct.map(s=>{
+  <div class="sec"><div class="sec-h"><b>Introdução</b><small style="color:var(--mut);font-size:11px">instrumental, sem letra</small></div>
+    <div style="padding:4px 14px 14px">${atual.demo?`<div class="hint" style="margin:0">Solo de violão dedilhado</div>`:`<select onchange="trocarIntro(this.value)" style="font-size:14.5px">${INTROS.map(x=>`<option value="${x.id}"${(atual.intro||"")===x.id?" selected":""}>${x.id?"Solo de "+x.l.toLowerCase():"Sem introdução"}</option>`).join("")}</select>`}</div></div>
+  ${atual.struct.filter(s=>s!=="Introdução").map(s=>{
     const rep=ehRepeticao(s), edit=window._edParte===(rep?"Refrão":s)&&!atual.demo&&window._edId===s;
     const corpo=edit?`<div class="ed"><div class="hint" style="margin-bottom:6px">${/^Refrão/.test(s)?"✍️ Editando o refrão — as repetições mudam junto.":"✍️ Escreva do seu jeito. Cada linha é um verso."}</div><textarea id="ed-txt">${esc(atual.sections[s]||"")}</textarea>
        <div class="row" style="margin-top:6px"><button class="btn gold sm" onclick="salvarParte('${esc(s)}')">💾 Salvar</button><button class="btn sm" onclick="window._edParte=null;render()">Cancelar</button></div></div>`:`<pre>${esc(atual.sections[s]||"")}</pre>`;
@@ -811,8 +830,13 @@ function abrirLib(){
   abrirOv("ov-lib");}
 function abrirLetra(id){const l=letras.find(x=>x.id===id);if(!l)return;window._edParte=null;window._edTitulo=false;atual=JSON.parse(JSON.stringify(l));fecharOv("ov-lib");render();setTimeout(()=>$("res").scrollIntoView({behavior:"smooth"}),80);}
 function apagar(id){const l=letras.find(x=>x.id===id);if(!l||!confirm('Apagar "'+l.title+'"?'))return;letras=letras.filter(x=>x.id!==id);localStorage.setItem("rc_letras",JSON.stringify(letras));$("lib-n").textContent=letras.length;abrirLib();}
-function txtLimpo(l){return `🎵 *${l.title}*\n`+(l.subtitle?`_${l.subtitle}_\n`:"")+"\n"+l.struct.map(s=>`*${s}*\n${(l.sections[s]||"").trim()}`).join("\n\n");}
+function linhaIntro(l){const it=introDe(l.intro);return it?`*Introdução:* solo de ${it.l.toLowerCase()} (instrumental)\n\n`:"";}
+function txtLimpo(l){return `🎵 *${l.title}*\n`+(l.subtitle?`_${l.subtitle}_\n`:"")+"\n"+linhaIntro(l)+l.struct.filter(s=>s!=="Introdução").map(s=>`*${s}*\n${(l.sections[s]||"").trim()}`).join("\n\n");}
 function enviarWhats(){window.open("https://wa.me/?text="+encodeURIComponent(txtLimpo(atual)),"_blank");}
+function trocarIntro(v){
+  let st=String(atual.suno_style||"");INTROS.forEach(x=>{if(x.en)st=st.replace(new RegExp(",?\\s*"+x.en.toLowerCase(),"i"),"");});
+  const it=introDe(v);if(it)st=st.replace(/(\d+ BPM)/,"$1, "+it.en.toLowerCase());atual.suno_style=limparEstilo(st);
+  atual.intro=v;guardar(atual);render();toast(v?"✅ Introdução: solo de "+introDe(v).l.toLowerCase():"Sem introdução");}
 function editarParte(s){if(atual.demo){abrirCfg();return;}window._edParte=ehRepeticao(s)?"Refrão":s;window._edId=s;render();
   setTimeout(()=>{const t=$("ed-txt");if(t){t.focus();t.scrollIntoView({behavior:"smooth",block:"center"});}},60);}
 function salvarParte(s){const v=$("ed-txt").value.replace(/\s+$/,"");if(!v.trim()){toast("A parte não pode ficar vazia","err");return;}
@@ -864,7 +888,7 @@ function importarBackup(inp){const f=inp.files&&inp.files[0];if(!f)return;const 
     $("lib-n").textContent=letras.length;abrirLib();toast("📥 "+n+" letra(s) importada(s)");
   }catch(e){toast("Esse arquivo não é um backup do Robô Compositor","err");}inp.value="";};
   r.readAsText(f);}
-function txtDe(l){return `${l.title}\n${l.subtitle||""}\n${l.genero} · ${l.clima} · ${l.voz} · ${l.bpm} BPM${l.key?" · Tom: "+l.key:""}\n\n`+l.struct.map(s=>`[${s}]\n${(l.sections[s]||"").trim()}`).join("\n\n")+`\n\nSTYLE OF MUSIC (Suno):\n${l.suno_style}\n`;}
+function txtDe(l){return `${l.title}\n${l.subtitle||""}\n${l.genero} · ${l.clima} · ${l.voz} · ${l.bpm} BPM${l.key?" · Tom: "+l.key:""}\n\n`+(introDe(l.intro)?`[Introdução]\nSolo de ${introDe(l.intro).l.toLowerCase()} (instrumental)\n\n`:"")+l.struct.filter(s=>s!=="Introdução").map(s=>`[${s}]\n${(l.sections[s]||"").trim()}`).join("\n\n")+`\n\nSTYLE OF MUSIC (Suno):\n${l.suno_style}\n`;}
 function baixar(nome,txt){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/plain;charset=utf-8"}));a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}
 function baixarTxt(l){baixar((l.title||"letra").replace(/[^\wÀ-ú -]/g,"").trim()+".txt",txtDe(l));}
 function baixarTodas(){if(!letras.length){toast("Nenhuma letra para baixar","err");return;}baixar("minhas-letras.txt",letras.map(txtDe).join("\n\n════════════════════\n\n"));}
@@ -920,7 +944,7 @@ function mostrarBannerInstalar(){if(!rodandoComoApp()&&!localStorage.getItem("rc
 
 // ══════════ LETRA DE EXEMPLO ══════════
 function verExemplo(){
-  atual={id:0,demo:true,title:"Trinta Primaveras",subtitle:"Uma declaração de aniversário para a Ana",key:"Ré maior",chords:"D - A - Bm - G",
+  atual={id:0,demo:true,intro:"violao",title:"Trinta Primaveras",subtitle:"Uma declaração de aniversário para a Ana",key:"Ré maior",chords:"D - A - Bm - G",
     genero:"Sertanejo",clima:"Romântico ❤️",voz:"Masculina",bpm:"90",
     struct:["Verso 1","Pré-Refrão","Refrão","Verso 2","Bridge","Refrão Final"],
     sections:{
