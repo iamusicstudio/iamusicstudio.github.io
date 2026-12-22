@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Robô Compositor IA · v11 · 2026-12-21 -->
+<!-- Robô Compositor IA · v13 · 2026-12-21 -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
@@ -203,10 +203,10 @@ a{color:var(--org)}
   <button class="video-btn" id="btn-video" style="display:none" onclick="verVideo()">▶️ Assistir o vídeo (1 minuto)</button>
   <div class="hint" style="font-size:13px">O robô escreve usando o Gemini, a IA do Google. Você cria uma chave gratuita com a sua conta Google — só precisa fazer isso uma vez.</div>
   <ol class="steps">
-    <li>Abra <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> e entre com o seu Gmail.</li>
-    <li>Se aparecer um aviso de termos, aceite e continue.</li>
-    <li>Toque em <b>Create API key</b> (Criar chave de API).</li>
-    <li>Toque em <b>Copiar</b> ao lado da chave (ela começa com <b>AIza</b>).</li>
+    <li>Toque em <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. Se pedir, entre com a sua conta do Google (o seu Gmail). Na 1ª vez, pode aparecer uma tela de boas-vindas/termos: aceite e continue.</li>
+    <li>Toque no botão <b>Create API key</b> (Criar chave de API).</li>
+    <li>Dê um nome para a chave (ex.: <b>Robô</b>). Se pedir um projeto, escolha o que aparecer ou crie um novo. Toque em <b>Create key</b> (Criar).</li>
+    <li>A chave aparece (começa com <b>AIza</b>). Toque em <b>Copiar</b>.</li>
     <li>Volte aqui, cole no campo abaixo e toque em <b>Conectar</b>.</li>
   </ol>
   <div class="row" style="flex-wrap:nowrap">
@@ -284,7 +284,7 @@ function pedirAjuda(){
     "IA conectada: "+(chave()?"sim":"não")+"\n"+
     "Modelo: "+modelo()+"\n"+
     "Aparelho: "+aparelho+" · "+nav+"\n"+
-    "Versão: v11\n"+
+    "Versão: v13\n"+
     (_ultimoErro?"Último erro: "+_ultimoErro:"");
   window.open("https://wa.me/"+SUPORTE_WHATS+"?text="+encodeURIComponent(msg),"_blank");
 }
@@ -370,26 +370,42 @@ function setModo(m){modo=m;document.querySelectorAll("#modos .tab").forEach(b=>b
 
 // ══════════ IA (Gemini) ══════════
 function chave(){return localStorage.getItem("rc_key")||"";}
-function modelo(){return localStorage.getItem("rc_model")||"gemini-2.5-flash";}
+// O Google aposenta modelos de tempos em tempos. Por isso o robô NUNCA fixa um nome:
+// ele pergunta ao Google quais modelos a chave pode usar e escolhe o melhor disponível.
+function listaModelos(){try{return JSON.parse(localStorage.getItem("rc_models")||"[]");}catch(e){return [];}}
+function modelo(){return localStorage.getItem("rc_model")||listaModelos()[0]||"gemini-flash-latest";}
 function statusChave(){const ok=!!chave();$("cfg-dot").className="dot"+(ok?" ok":"");$("aviso-chave").style.display=ok?"none":"";}
+function versaoDe(id){const m=id.match(/gemini-(\d+(?:\.\d+)?)/);return m?parseFloat(m[1]):0;}
+function ordenarModelos(ids){
+  // prioridade: flash (rápido e grátis) > flash-lite > pro; dentro de cada tipo, a versão mais nova primeiro; versões "preview/exp" por último
+  const tipo=id=>/flash-lite/.test(id)?1:/flash/.test(id)?0:/pro/.test(id)?2:3;
+  const prev=id=>/preview|exp/.test(id)?1:0;
+  return ids.slice().sort((a,b)=>prev(a)-prev(b)||tipo(a)-tipo(b)||versaoDe(b)-versaoDe(a)||a.length-b.length);
+}
+function rotuloModelo(id){return /flash/.test(id)?" (grátis)":/pro/.test(id)?" (melhor, pode ser pago)":"";}
 function preencherModelos(lista){
-  const at=modelo();const ids=[...new Set([at,...lista])];
-  $("gem-model").innerHTML=ids.map(id=>`<option value="${esc(id)}"${id===at?" selected":""}>${esc(id)}${/flash/.test(id)?" (grátis)":/pro/.test(id)?" (melhor, pode ser pago)":""}</option>`).join("");
+  const at=modelo();const ids=[...new Set([at,...lista])].filter(Boolean);
+  $("gem-model").innerHTML=ids.map(id=>`<option value="${esc(id)}"${id===at?" selected":""}>${esc(id)}${rotuloModelo(id)}</option>`).join("");
+}
+async function buscarModelos(k){
+  const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key="+encodeURIComponent(k));
+  const d=await r.json();
+  if(!r.ok)throw new Error(d?.error?.message||"chave inválida");
+  const ids=(d.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes("generateContent")).map(m=>m.name.replace("models/",""))
+    .filter(id=>/^gemini-/.test(id)&&/(flash|pro)/.test(id)&&!/(tts|image|audio|live|embedding|vision|thinking-exp|computer|robotics|native)/.test(id));
+  const ord=ordenarModelos(ids);
+  localStorage.setItem("rc_models",JSON.stringify(ord));
+  return ord;
 }
 async function validarChave(){
   const k=$("gem-key").value.trim();const b=$("btn-key");
   if(!k){toast("Cole a chave primeiro","err");return;}
   b.disabled=true;b.textContent="...";
   try{
-    const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key="+encodeURIComponent(k));
-    const d=await r.json();
-    if(!r.ok)throw new Error(d?.error?.message||"chave inválida");
-    const ids=(d.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes("generateContent")).map(m=>m.name.replace("models/",""))
-      .filter(id=>/^gemini-[\d.]+-(flash|pro)(-latest)?$/.test(id)||/^gemini-(flash|pro)-latest$/.test(id));
-    ids.sort((a,b)=>{const fa=/flash/.test(a)?0:1,fb=/flash/.test(b)?0:1;return fa-fb||b.localeCompare(a);});
+    const ids=await buscarModelos(k);
     localStorage.setItem("rc_key",k);
-    if(!localStorage.getItem("rc_model")||!ids.includes(modelo())){const f=ids.find(x=>x==="gemini-2.5-flash")||ids.find(x=>/flash/.test(x))||ids[0];if(f)localStorage.setItem("rc_model",f);}
-    preencherModelos(ids.length?ids:["gemini-2.5-flash","gemini-2.5-pro"]);
+    if(!localStorage.getItem("rc_model")||!ids.includes(modelo())){if(ids[0])localStorage.setItem("rc_model",ids[0]);}
+    preencherModelos(ids);
     b.textContent="✓ OK";b.style.background="var(--ok)";statusChave();toast("✅ IA conectada! Pode criar a sua letra.");
     setTimeout(()=>fecharOv("ov-cfg"),900);
   }catch(e){b.textContent="Conectar";toast("Não conectou: "+traduzErro(e.message),"err");}
@@ -397,9 +413,9 @@ async function validarChave(){
 }
 function traduzErro(m){m=String(m||"");
   if(/API key not valid|API_KEY_INVALID/i.test(m))return "a chave não é válida. Copie de novo no Google AI Studio.";
-  if(/quota|RESOURCE_EXHAUSTED|429/i.test(m))return "limite grátis do Google atingido por agora. Espere alguns minutos ou troque para o modelo Flash.";
-  if(/billing|FAILED_PRECONDITION/i.test(m))return "esse modelo exige cobrança ativada. Escolha um modelo Flash nas configurações.";
-  if(/not found|404/i.test(m))return "modelo indisponível. Escolha outro nas configurações.";
+  if(/no longer available|deprecated|not found|404/i.test(m))return "o modelo de IA foi trocado pelo Google. Toque em ⚙️ e depois em Conectar de novo.";
+  if(/quota|RESOURCE_EXHAUSTED|429/i.test(m))return "limite grátis do Google atingido por agora. Espere alguns minutos e tente de novo.";
+  if(/billing|FAILED_PRECONDITION/i.test(m))return "esse modelo exige cobrança ativada. Escolha um modelo Flash nas configurações (⚙️).";
   if(/Failed to fetch|NetworkError/i.test(m))return "sem internet ou conexão instável.";
   return m;}
 async function ia(prompt,maxTok){
@@ -419,9 +435,18 @@ async function ia(prompt,maxTok){
     return txt;
   };
   try{return await tentar(modelo());}
-  catch(e){ // modelo pago/indisponível/limite → tenta o Flash
-    if(modelo()!=="gemini-2.5-flash"&&(e.st===429||e.st===404||e.st===400||e.st===403))return await tentar("gemini-2.5-flash");
-    throw e;}
+  catch(e){
+    // modelo aposentado / indisponível / pago / no limite → pergunta ao Google a lista atual e tenta os outros, um por um
+    if(!(e.st===404||e.st===400||e.st===403||e.st===429))throw e;
+    let lista=[];try{lista=await buscarModelos(k);}catch(_){lista=listaModelos();}
+    const outros=lista.filter(m=>m!==modelo()).slice(0,4);
+    let ultimo=e;
+    for(const m of outros){
+      try{const t=await tentar(m);localStorage.setItem("rc_model",m);preencherModelos(lista);return t;}
+      catch(e2){ultimo=e2;if(!(e2.st===404||e2.st===400||e2.st===403||e2.st===429))throw e2;}
+    }
+    throw ultimo;
+  }
 }
 function lerJSON(raw){
   let t=String(raw).replace(/```json|```/g,"").trim();
@@ -744,7 +769,7 @@ if(/[?&]zerar=1/.test(location.search)){["rc_acesso","rc_key","rc_model","rc_ins
 aplicarTema(localStorage.getItem("rc_tema")||"dia");
 if(VIDEO_CHAVE)$("btn-video").style.display="";
 montarForm();statusChave();
-preencherModelos(["gemini-2.5-flash","gemini-2.5-pro"]);
+preencherModelos(listaModelos());
 $("rev").checked=localStorage.getItem("rc_rev")!=="0";
 $("instr").value=localStorage.getItem("rc_instr")||"";
 $("lib-n").textContent=letras.length;
