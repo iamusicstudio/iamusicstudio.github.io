@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Robô Compositor IA · v13 · 2026-12-21 -->
+<!-- Robô Compositor IA · v14 · 2026-12-21 -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
@@ -141,7 +141,7 @@ a{color:var(--org)}
 
   <h2 style="margin-top:16px">Para que ocasião?</h2>
   <div class="ocas" id="ocas"></div>
-  <div class="hint">Toque numa ocasião e responda perguntas simples — o robô monta a história para você.</div>
+  <div class="hint">Toque numa ocasião e responda o que quiser — nenhuma pergunta é obrigatória. Ou, se preferir, pule esta parte e escreva a sua história direto no campo abaixo.</div>
 
   <div class="tabs" id="modos">
     <button class="tab on" data-m="ideia" onclick="setModo('ideia')">💡 Ideia</button>
@@ -253,7 +253,7 @@ a{color:var(--org)}
 <!-- Ocasião guiada -->
 <div class="ov" id="ov-oc" onclick="if(event.target===this)fecharOv('ov-oc')"><div class="sheet">
   <div class="sheet-h"><b id="oc-tit">Ocasião</b><button class="x" onclick="fecharOv('ov-oc')">✕</button></div>
-  <div class="hint">Responda o que souber. Quanto mais detalhes reais, mais emocionante fica a letra.</div>
+  <div class="hint">Nenhuma pergunta é obrigatória: responda o que quiser. Quanto mais detalhes reais, mais emocionante fica a letra.</div>
   <div id="oc-campos"></div>
   <button class="btn gold" style="width:100%;margin-top:16px;padding:14px;font-size:15px" onclick="montarHistoria()">✨ Montar a história</button>
 </div></div>
@@ -284,7 +284,7 @@ function pedirAjuda(){
     "IA conectada: "+(chave()?"sim":"não")+"\n"+
     "Modelo: "+modelo()+"\n"+
     "Aparelho: "+aparelho+" · "+nav+"\n"+
-    "Versão: v13\n"+
+    "Versão: v14\n"+
     (_ultimoErro?"Último erro: "+_ultimoErro:"");
   window.open("https://wa.me/"+SUPORTE_WHATS+"?text="+encodeURIComponent(msg),"_blank");
 }
@@ -467,7 +467,7 @@ function estiloSuno(){
   return s.length>1000?s.slice(0,997)+"...":s;
 }
 
-const OCASIAO_EN={aniv:"birthday song, celebration",casa:"wedding song, love celebration",maes:"tribute to mother, heartfelt gratitude",dec:"love declaration, romantic serenade",hom:"tribute song, heartfelt homage",jingle:"advertising jingle, brand name hook"};
+const OCASIAO_EN={namoro:"dating anniversary, romantic love song",pai:"tribute to father, heartfelt gratitude",aniv:"birthday song, celebration",casa:"wedding song, love celebration",maes:"tribute to mother, heartfelt gratitude",dec:"love declaration, romantic serenade",hom:"tribute song, heartfelt homage",jingle:"advertising jingle, brand name hook"};
 function estiloFinal(tagsIA,ocasiao){
   const base=estiloSuno().split(",").map(x=>x.trim());
   const oc=(OCASIAO_EN[ocasiao]||"").split(",").map(x=>x.trim());
@@ -657,7 +657,7 @@ function syncRefrao(l){l=l||atual;if(!l||!l.sections["Refrão"])return;l.struct.
 function marcarHist(){atual.hist=(atual.hist||[]);atual.hist.push({title:atual.title,sections:JSON.parse(JSON.stringify(atual.sections))});if(atual.hist.length>10)atual.hist.shift();}
 function desfazer(){if(!atual.hist||!atual.hist.length)return;const h=atual.hist.pop();atual.title=h.title;atual.sections=h.sections;guardar(atual);render();toast("↩️ Voltou para a versão anterior");}
 function estiloGemini(){
-  const l=atual, ocs={aniv:"aniversário",casa:"casamento",maes:"homenagem para mãe",dec:"declaração de amor",hom:"homenagem",jingle:"jingle publicitário (cerca de 1 minuto)"};
+  const l=atual, ocs={namoro:"aniversário de namoro",pai:"homenagem para o pai",aniv:"aniversário",casa:"casamento",maes:"homenagem para mãe",dec:"declaração de amor",hom:"homenagem",jingle:"jingle publicitário (cerca de 1 minuto)"};
   return `Estilo: ${l.genero}, clima ${String(l.clima).replace(/[^\p{L}\s]/gu,"").trim().toLowerCase()}, voz ${String(l.voz).toLowerCase()}, cerca de ${l.bpm} BPM${l.ocasiao&&ocs[l.ocasiao]?", música de "+ocs[l.ocasiao]:""}.
 Detalhes de produção (tags em inglês): ${l.suno_style}`;}
 function textoGemini(){
@@ -719,12 +719,15 @@ function precisaCodigo(){return localStorage.getItem("rc_acesso")!==CODIGO_HASH;
 
 // ══════════ OCASIÕES ══════════
 const OCASIOES=[
- {id:"aniv",i:"🎂",l:"Aniversário",clima:"alegre",campos:[["nome","Nome de quem faz aniversário"],["rel","Quem é essa pessoa para você?","Ex.: minha filha, meu melhor amigo, minha esposa"],["idade","Quantos anos vai fazer? (opcional)"],["jeito","Como ela é? Jeito, manias, o que ama",1],["lemb","2 ou 3 lembranças marcantes com ela",1],["msg","O que você quer dizer a ela?",1]]},
- {id:"casa",i:"💍",l:"Casamento",clima:"romantico",campos:[["nome","Nomes do casal"],["como","Como se conheceram?",1],["lemb","Momentos marcantes do casal",1],["jeito","Como é o jeito dos dois juntos?",1],["sonho","Sonhos e planos para o futuro",1],["data","Data ou lugar do casamento (opcional)"]]},
- {id:"maes",i:"👩",l:"Mãe",clima:"emocionante",campos:[["nome","Nome ou apelido da mãe"],["quem","Quem está oferecendo? (filhos, netos...)"],["jeito","Como ela é? O que ela sempre fala ou faz",1],["lemb","Lembranças da infância com ela",1],["msg","O que vocês querem agradecer?",1]]},
- {id:"dec",i:"❤️",l:"Declaração",clima:"romantico",campos:[["nome","Nome da pessoa amada"],["como","Como vocês se conheceram?",1],["ama","O que você mais ama nela?",1],["lemb","Um momento especial dos dois",1],["msg","O que você quer pedir ou declarar?",1]]},
- {id:"hom",i:"🕊",l:"Homenagem",clima:"saudade",campos:[["nome","Nome de quem será homenageado"],["rel","Quem era/é essa pessoa para você?"],["ensino","O que ela ensinou ou deixou de exemplo?",1],["lemb","Lembranças marcantes",1],["msg","O que você gostaria de dizer a ela?",1]]},
- {id:"jingle",i:"🏢",l:"Jingle",clima:"festa",tam:"jingle",campos:[["nome","Nome da empresa ou negócio"],["vende","O que vende ou faz?"],["dif","Qual é o diferencial? Por que escolher vocês?",1],["onde","Cidade, bairro ou onde atende"],["slogan","Slogan, telefone ou @ para citar (opcional)"]]},
+ {id:"aniv",i:"🎂",l:"Aniversário",clima:"alegre",campos:[["nome","Nome de quem faz aniversário"],["rel","Quem é essa pessoa para você?","Ex.: minha filha, meu melhor amigo, minha esposa"],["idade","Quantos anos vai fazer?"],["msg","O que você quer dizer para ela?",1],["jeito","Como ela é? Jeito, manias, o que mais ama (opcional)",1],["lemb","Lembranças marcantes com ela (opcional)",1]]},
+ {id:"casa",i:"💍",l:"Casamento",clima:"romantico",campos:[["nome","Nomes do casal"],["como","Como se conheceram?",1],["lemb","Momentos marcantes do casal (opcional)",1],["jeito","Como é o jeito dos dois juntos? (opcional)",1],["sonho","Sonhos e planos para o futuro (opcional)",1],["data","Data ou lugar do casamento (opcional)"]]},
+ {id:"namoro",i:"💑",l:"Namoro",clima:"romantico",campos:[["nome","Nomes do casal"],["tempo","Quanto tempo de namoro?","Ex.: 1 ano, 3 anos"],["msg","O que você quer dizer para ela/ele?",1],["como","Como se conheceram? (opcional)",1],["lemb","Um momento especial dos dois (opcional)",1]]},
+ {id:"maes",i:"👩",l:"Mãe",clima:"emocionante",campos:[["nome","Nome ou apelido da mãe"],["quem","Quem está oferecendo? (filhos, netos...)"],["msg","O que vocês querem agradecer ou dizer?",1],["jeito","Como ela é? O que ela sempre fala ou faz (opcional)",1],["lemb","Lembranças com ela (opcional)",1]]},
+ {id:"pai",i:"👨",l:"Pai",clima:"emocionante",campos:[["nome","Nome ou apelido do pai"],["quem","Quem está oferecendo? (filhos, netos...)"],["msg","O que vocês querem agradecer ou dizer?",1],["jeito","Como ele é? O que ele sempre fala ou faz (opcional)",1],["lemb","Lembranças com ele (opcional)",1]]},
+ {id:"dec",i:"❤️",l:"Declaração",clima:"romantico",campos:[["nome","Nome da pessoa amada"],["ama","O que você mais ama nela?",1],["msg","O que você quer pedir ou declarar?",1],["como","Como vocês se conheceram? (opcional)",1],["lemb","Um momento especial dos dois (opcional)",1]]},
+ {id:"hom",i:"🕊",l:"Homenagem",clima:"saudade",campos:[["nome","Nome de quem será homenageado"],["rel","Quem é essa pessoa para você?","Ex.: minha irmã, meu avô, meu tio, meu amigo"],["msg","O que você gostaria de dizer para ela?",1],["ensino","O que ela ensinou ou deixou de exemplo? (opcional)",1],["lemb","Lembranças marcantes (opcional)",1]]},
+ {id:"jingle",i:"🏢",l:"Jingle",clima:"festa",tam:"jingle",campos:[["nome","Nome da empresa ou negócio"],["vende","O que vende ou faz?"],["dif","Qual é o diferencial? Por que escolher vocês? (opcional)",1],["onde","Cidade, bairro ou onde atende (opcional)"],["slogan","Slogan, telefone ou @ para citar (opcional)"]]},
+ {id:"outra",i:"✏️",l:"Outra ocasião",clima:"",campos:[["motivo","Qual é a ocasião?","Ex.: formatura, chá de bebê, aposentadoria, Dia dos Avós"],["nome","Para quem é a música? (nome)"],["rel","Quem é essa pessoa para você?","Ex.: minha irmã, meu tio, minha avó"],["msg","O que você quer dizer para ela?",1],["lemb","Detalhes ou lembranças (opcional)",1]]},
 ];
 let ocAtual=null;
 function montarOcasioes(){$("ocas").innerHTML=OCASIOES.map(o=>`<button onclick="abrirOcasiao('${o.id}')"><span>${o.i}</span>${o.l}</button>`).join("");}
@@ -735,9 +738,9 @@ function abrirOcasiao(id){ocAtual=OCASIOES.find(o=>o.id===id);if(!ocAtual)return
 function ocAtivo(){return ocAtual&&$("ideia").value.startsWith("Música para a ocasião: "+ocAtual.l)?ocAtual.id:"";}
 function montarHistoria(){if(!ocAtual)return;
   const linhas=ocAtual.campos.map(([k,l])=>{const v=($("oc-"+k).value||"").trim();return v?`${l.replace(/\s*\(opcional\)/,"").replace(/\?$/,"")}: ${v}`:"";}).filter(Boolean);
-  if(linhas.length<2){toast("Responda pelo menos 2 perguntas","err");return;}
+  if(!linhas.length){toast("Responda pelo menos uma pergunta","err");return;}
   $("ideia").value=`Música para a ocasião: ${ocAtual.l}.\n`+linhas.join("\n");
-  setModo("ideia");sel.clima=ocAtual.clima;if(ocAtual.tam)sel.tam=ocAtual.tam;salvarSel();montarForm();
+  setModo("ideia");if(ocAtual.clima)sel.clima=ocAtual.clima;if(ocAtual.tam)sel.tam=ocAtual.tam;else if(sel.tam==="jingle")sel.tam="normal";salvarSel();montarForm();
   fecharOv("ov-oc");$("ideia").scrollIntoView({behavior:"smooth",block:"center"});toast("✨ História pronta! Escolha o estilo e toque em Criar letra");}
 
 // ══════════ INSTALAR COMO APP ══════════
