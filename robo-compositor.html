@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Robô Compositor IA · v18 · 2026-12-21 -->
+<!-- Robô Compositor IA · v19 · 2026-12-21 -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
@@ -17,9 +17,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#FBFAF8;--card:#FFFFFF;--card2:#F4F2F7;--line:#E7E3EE;--txt:#1E1A2E;--mut:#6E6880;
+  --bg:#FBFAF8;--card:#FFFFFF;--card2:#F4F2F7;--line:#DCD6E6;--txt:#1E1A2E;--mut:#6E6880;
   --ink:#1E1A2E;--gold:#D9A441;--gold2:#A8741C;--goldl:#F6D27A;--wine:#7A2848;
-  --ok:#15803D;--err:#C2263B;--hdr:rgba(251,250,248,.88);--chipb:#DDD8E6;
+  --ok:#15803D;--err:#C2263B;--hdr:rgba(251,250,248,.88);--chipb:#C9C1D8;
   --sombra:0 1px 2px rgba(30,26,46,.04),0 8px 24px -12px rgba(30,26,46,.12);
   --metal:linear-gradient(135deg,#F8DC8C 0%,#E2B04F 42%,#C08A2E 100%);
   --f-disp:"Bricolage Grotesque",system-ui,sans-serif;--f-txt:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
@@ -67,7 +67,7 @@ header{position:sticky;top:0;z-index:20;background:var(--hdr);backdrop-filter:sa
 /* seções numeradas (o formulário é uma sequência) */
 .etapa{display:flex;align-items:center;gap:10px;margin:30px 0 12px}
 .etapa span{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-disp);font-weight:700;font-size:13px;color:var(--gold2);box-shadow:inset 0 0 0 1.5px var(--gold)}
-.etapa h2{font-family:var(--f-disp);font-weight:700;font-size:21px;letter-spacing:-.4px;margin:0;line-height:1.2}
+.etapa h2{font-family:var(--f-disp);font-weight:800;font-size:19px;letter-spacing:.6px;text-transform:uppercase;margin:0;line-height:1.2}
 .etapa small{margin-left:auto;font-size:12px;color:var(--mut)}
 h2{font-family:var(--f-disp);font-weight:700;font-size:21px;letter-spacing:-.4px;margin:26px 0 12px}
 .lbl{font-size:13px;color:var(--mut);font-weight:600;margin:16px 0 8px}
@@ -76,27 +76,28 @@ h2{font-family:var(--f-disp);font-weight:700;font-size:21px;letter-spacing:-.4px
 
 /* ocasiões */
 .ocas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.ocas button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px 12px;border-radius:16px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:600;line-height:1.2;box-shadow:var(--sombra);transition:transform .15s,border-color .15s}
+.ocas button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px 12px;border-radius:16px;border:1.5px solid var(--chipb);background:var(--card);font-size:13px;font-weight:600;line-height:1.2;box-shadow:var(--sombra);transition:transform .15s,border-color .15s}
 .ocas button:active{transform:scale(.97)}
 .ocas button .ic{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:var(--gold2);background:radial-gradient(circle at 30% 25%,rgba(246,210,122,.35),rgba(217,164,65,.12))}
 .ocas button .ic svg{width:22px;height:22px}
 [data-tema="noite"] .ocas button .ic{color:var(--goldl)}
 
 /* cartões e campos */
-.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--sombra)}
-textarea,input[type=text],input[type=password],select{width:100%;background:var(--card2);border:1px solid transparent;border-radius:14px;padding:13px 14px;outline:none;font-size:15.5px;transition:border-color .15s,background .15s}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--sombra)}
+textarea,input[type=text],input[type=password],select{width:100%;background:var(--card2);border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;outline:none;font-size:15.5px;transition:border-color .15s,background .15s}
 textarea:focus,input:focus,select:focus{border-color:var(--gold);background:var(--card)}
 textarea{resize:vertical;min-height:104px;line-height:1.55}
 ::placeholder{color:var(--mut);opacity:.75}
 
 /* modos */
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:16px;background:var(--card2);margin-bottom:12px}
-.tab{padding:10px 4px;border-radius:12px;border:none;background:transparent;color:var(--mut);font-size:13.5px;font-weight:700}
-.tab.on{background:var(--card);color:var(--txt);box-shadow:0 1px 3px rgba(30,26,46,.12)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.tab{padding:12px 4px;border-radius:14px;border:1.5px solid var(--chipb);background:var(--card);color:var(--txt);font-size:13.5px;font-weight:700;box-shadow:var(--sombra)}
+.tab.on{background:var(--ink);border-color:var(--ink);color:#F8F1E0;box-shadow:inset 0 -2px 0 var(--gold)}
+[data-tema="noite"] .tab.on{background:var(--metal);border-color:transparent;color:#2A1E05;box-shadow:none}
 
 /* chips */
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{padding:9px 15px;border-radius:999px;border:1px solid var(--chipb);background:var(--card);font-size:14px;font-weight:600;transition:background .15s,border-color .15s}
+.chip{padding:9px 15px;border-radius:999px;border:1.5px solid var(--chipb);background:var(--card);font-size:14px;font-weight:600;transition:background .15s,border-color .15s}
 .chip.on{background:var(--ink);border-color:var(--ink);color:#F8F1E0;box-shadow:inset 0 -2px 0 var(--gold)}
 [data-tema="noite"] .chip.on{background:var(--metal);border-color:transparent;color:#2A1E05;box-shadow:none}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -196,6 +197,18 @@ a{color:var(--gold2);font-weight:600}
 .gate-box .hint{color:#CFC6E6}
 .gate-box input{text-align:center;font-size:20px;letter-spacing:3px;text-transform:uppercase;margin-top:18px;background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.12)}
 .gate-box .btn:not(.gold){background:transparent;border-color:rgba(255,255,255,.2);color:#E9E2F7}
+@media (min-width:760px){
+  .wrap,.hd{max-width:760px}
+  .gen button{max-width:724px}
+  .hero{padding:38px 36px 34px;min-height:250px}
+  .hero h1{font-size:46px}
+  .hero p{font-size:16px}
+  .hero::before{width:300px;height:300px;right:-70px;bottom:-100px}
+  .hero::after{width:100px;height:100px;right:30px;bottom:-0px}
+  .ocas{gap:12px}
+  .ocas button{padding:18px 8px 16px;font-size:14px}
+  .chip:hover,.ocas button:hover,.tab:hover{border-color:var(--gold)}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -363,7 +376,7 @@ function pedirAjuda(){
     "IA conectada: "+(chave()?"sim":"não")+"\n"+
     "Modelo: "+modelo()+"\n"+
     "Aparelho: "+aparelho+" · "+nav+"\n"+
-    "Versão: v18\n"+
+    "Versão: v19\n"+
     (_ultimoErro?"Último erro: "+_ultimoErro:"");
   window.open("https://wa.me/"+SUPORTE_WHATS+"?text="+encodeURIComponent(msg),"_blank");
 }
