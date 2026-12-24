@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Robô Compositor IA · v34 · 2026-12-22 -->
+<!-- Robô Compositor IA · v35 · 2026-12-23 -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
@@ -84,7 +84,7 @@ h2{font-family:var(--f-disp);font-weight:700;font-size:21px;letter-spacing:-.4px
 
 /* cartões e campos */
 .card{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--sombra)}
-textarea,input[type=text],input[type=password],select{width:100%;background:var(--card2);border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;outline:none;font-size:15.5px;transition:border-color .15s,background .15s}
+textarea,input[type=text],input[type=password],input[type=email],input[type=search],select{width:100%;background:var(--card2);border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;outline:none;font-size:15.5px;transition:border-color .15s,background .15s}
 textarea:focus,input:focus,select:focus{border-color:var(--gold);background:var(--card)}
 textarea{resize:vertical;min-height:104px;line-height:1.55}
 ::placeholder{color:var(--mut);opacity:.75}
@@ -225,6 +225,21 @@ a{color:var(--gold2);font-weight:600}
 .gate-box h1{font-family:var(--f-disp);font-weight:800;letter-spacing:-.8px}
 .gate-box .hint{color:#CFC6E6}
 .gate-box input{text-align:center;font-size:20px;letter-spacing:3px;text-transform:uppercase;margin-top:18px;background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.12)}
+.gbtn{width:100%;margin-top:16px;padding:14px;font-size:16px;display:flex;align-items:center;justify-content:center;gap:10px}
+.gbtn svg{background:#fff;border-radius:50%;padding:3px;width:26px;height:26px}
+.ou{display:flex;align-items:center;gap:10px;margin:18px 0 4px;font-size:12.5px;color:#A89FC2}
+.ou::before,.ou::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.14)}
+.gate-box input.g-email{text-transform:none;letter-spacing:0;font-size:16px;margin-top:8px}
+.g-msg{margin-top:14px;font-size:14px;line-height:1.5;color:#F6D27A;min-height:0}
+.g-msg:empty{display:none}
+.g-alerta{margin-top:16px;padding:12px 14px;border-radius:14px;background:rgba(224,69,91,.16);border:1px solid rgba(224,69,91,.4);font-size:14.5px;line-height:1.45;word-break:break-word}
+.conta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px;padding:10px 12px;border-radius:12px;background:var(--card2);border:1.5px solid var(--line);font-size:13.5px}
+.conta b{flex:1;min-width:0;word-break:break-all}
+.adm-lista{margin-top:10px;max-height:46vh;overflow:auto;border:1.5px solid var(--line);border-radius:12px}
+.adm-it{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line);font-size:14px}
+.adm-it:last-child{border-bottom:0}
+.adm-it span{flex:1;min-width:0;word-break:break-all}
+.adm-it.off span{opacity:.5;text-decoration:line-through}
 .gate-box .btn:not(.gold){background:transparent;border-color:rgba(255,255,255,.2);color:#E9E2F7}
 @media (min-width:760px){
   .wrap,.hd{max-width:760px}
@@ -328,6 +343,7 @@ a{color:var(--gold2);font-weight:600}
 <!-- Configurar IA -->
 <div class="ov" id="ov-cfg" onclick="if(event.target===this)fecharOv('ov-cfg')"><div class="sheet">
   <div class="sheet-h"><b>Conectar a sua IA (grátis)</b><button class="x" onclick="fecharOv('ov-cfg')">✕</button></div>
+  <div class="conta" id="conta"></div>
   <button class="video-btn" id="btn-video" style="display:none" onclick="verVideo()">▶️ Assistir o vídeo (1 minuto)</button>
   <div class="hint" style="font-size:13px">O robô escreve usando o Gemini, a IA do Google. Você cria uma chave gratuita com a sua conta Google — só precisa fazer isso uma vez.</div>
   <ol class="steps">
@@ -344,7 +360,7 @@ a{color:var(--gold2);font-weight:600}
   <div class="hint">🔒 Não compartilhe a sua chave com ninguém. Ela é o que abre as suas letras.</div>
   <div class="multi">
     <b>📲 Vai usar no celular e no computador?</b>
-    <div>Use a <b>mesma chave</b> nos dois. Guarde a chave num lugar seguro (o jeito mais fácil é mandar para você mesmo no WhatsApp). No outro aparelho, cole a mesma chave aqui e toque em Conectar: <b>as suas letras aparecem sozinhas</b>.</div>
+    <div>Entre com o <b>mesmo e-mail</b> nos dois: <b>as suas letras aparecem sozinhas</b>. A chave da IA também precisa ser colada no outro aparelho. Guarde a chave num lugar seguro (o jeito mais fácil é mandar para você mesmo no WhatsApp).</div>
     <div id="minha-chave"></div>
   </div>
   <div class="lbl" style="margin-top:16px">Modelo da IA</div>
@@ -377,11 +393,31 @@ a{color:var(--gold2);font-weight:600}
 <div class="gate" id="gate"><div class="gate-box">
   <img id="gate-logo" alt="Robô Compositor IA">
   <h1 style="font-size:22px;margin-top:10px">Robô Compositor IA</h1>
-  <div class="hint" style="font-size:14px">Digite o seu código de acesso</div>
-  <input type="text" id="gate-cod" placeholder="CÓDIGO" autocomplete="off" onkeydown="if(event.key==='Enter')entrar()">
-  <button class="btn gold" style="width:100%;margin-top:10px;padding:14px;font-size:16px" onclick="entrar()">Entrar</button>
-  <div class="hint" style="margin-top:14px">O código de acesso está na <b>primeira aula</b> do curso.</div>
-  <button class="btn sm" style="margin-top:14px" onclick="pedirAjuda()">💬 Não encontrei o código</button>
+  <div id="g-entrar">
+    <div class="hint" style="font-size:14px">Entre com o <b>mesmo e-mail</b> que você usou na compra do curso.</div>
+    <button class="btn gold gbtn" onclick="entrarGoogle()"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.24 1.4-1.7 4.1-5.5 4.1-3.3 0-6-2.7-6-6.1s2.7-6.1 6-6.1c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.4 14.6 2.4 12 2.4 6.7 2.4 2.4 6.7 2.4 12s4.3 9.6 9.6 9.6c5.5 0 9.2-3.9 9.2-9.4 0-.6-.07-1.1-.16-1.6H12z"/></svg><span>Entrar com Google</span></button>
+    <div class="ou"><span>ou receba um link no e-mail</span></div>
+    <input type="email" id="g-email" class="g-email" placeholder="seu@email.com" autocomplete="email" inputmode="email" onkeydown="if(event.key==='Enter')enviarLink()">
+    <button class="btn" style="width:100%;margin-top:8px;padding:13px" onclick="enviarLink()">✉️ Receber link de acesso</button>
+  </div>
+  <div id="g-negado" style="display:none">
+    <div class="g-alerta">O e-mail <b id="g-neg-email"></b> não está na lista de alunos.</div>
+    <div class="hint" style="font-size:13.5px">Entre com o e-mail que você usou na compra. Se comprou agora, a liberação pode levar alguns minutos.</div>
+    <button class="btn gold" style="width:100%;margin-top:12px;padding:13px" onclick="sairConta()">Entrar com outro e-mail</button>
+    <button class="btn" style="width:100%;margin-top:8px" onclick="conferirAluno()">🔄 Tentar de novo</button>
+  </div>
+  <div id="g-msg" class="g-msg"></div>
+  <button class="btn sm" style="margin-top:16px" onclick="ajudaAcesso()">💬 Preciso de ajuda para entrar</button>
+</div></div>
+
+<div class="ov" id="ov-adm" onclick="if(event.target===this)fecharOv('ov-adm')"><div class="sheet">
+  <div class="sheet-h"><b>🛠 Lista de alunos</b><button class="x" onclick="fecharOv('ov-adm')">✕</button></div>
+  <div class="hint" style="margin-top:0">Cole os e-mails dos compradores (um por linha, ou o texto inteiro copiado do relatório da Kiwify: o robô acha os e-mails sozinho).</div>
+  <textarea id="adm-txt" placeholder="maria@gmail.com&#10;joao@hotmail.com"></textarea>
+  <button class="btn gold" style="width:100%;margin-top:8px" onclick="admLiberar()">✅ Liberar acesso</button>
+  <div class="row" style="margin-top:16px;align-items:center"><input type="search" id="adm-busca" placeholder="Buscar e-mail" oninput="admRender()" style="flex:1"><span id="adm-n" style="font-weight:800;white-space:nowrap"></span></div>
+  <div class="adm-lista" id="adm-lista"></div>
+  <div class="hint">Reembolso? Toque em <b>Bloquear</b>: a pessoa perde o acesso na próxima vez que abrir o robô (ou em até 7 dias, se ficar sem internet).</div>
 </div></div>
 
 <!-- Ocasião guiada -->
@@ -404,6 +440,8 @@ a{color:var(--gold2);font-weight:600}
 
 <div class="toast" id="toast"></div>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
 // ══════════ SUPORTE (troque o número aqui se mudar) ══════════
 const SUPORTE_WHATS="5511926029852";
@@ -418,7 +456,7 @@ function pedirAjuda(){
     "IA conectada: "+(chave()?"sim":"não")+"\n"+
     "Modelo: "+modelo()+"\n"+
     "Aparelho: "+aparelho+" · "+nav+"\n"+
-    "Versão: v34\n"+
+    "Versão: v35\n"+
     (_ultimoErro?"Último erro: "+_ultimoErro:"");
   window.open("https://wa.me/"+SUPORTE_WHATS+"?text="+encodeURIComponent(msg),"_blank");
 }
@@ -567,19 +605,116 @@ async function tocarDaLib(id){const a=audioEl();
   a.play().catch(()=>{});}
 
 
+
+/* v35 · login com Google ou link no e-mail + lista de alunos */
+const ADMIN_URL=/[?&]admin=1/.test(location.search);
+let _user=null,_token=null,_tokenAt=0,_liberado=false,_admin=false,_admLista=[];
+function fbOk(){return !!(window.firebase&&firebase.auth);}
+function gateMsg(t){$("g-msg").textContent=t||"";}
+function mostrarGate(modo){$("gate").classList.add("on");$("g-entrar").style.display=modo==="entrar"?"":"none";$("g-negado").style.display=modo==="negado"?"":"none";}
+function sessao(){try{return JSON.parse(localStorage.getItem("rc_sessao")||"null");}catch(e){return null;}}
+function sessaoValida(em){const x=sessao();return !!(x&&x.ate>Date.now()&&(!em||x.email===em));}
+function salvarSessao(em){localStorage.setItem("rc_sessao",JSON.stringify({email:em,ate:Date.now()+7*864e5}));}
+function erroAuth(e){const c=(e&&e.code)||"";
+  if(/popup-closed|cancelled-popup/.test(c))return "";
+  if(/popup-blocked|operation-not-supported|web-storage/.test(c))return "O seu navegador bloqueou a janela do Google. Use o link no e-mail aqui embaixo.";
+  if(/unauthorized-domain/.test(c))return "Este endereço ainda não foi liberado no Firebase (domínios autorizados).";
+  if(/invalid-email/.test(c))return "Esse e-mail não parece certo. Confira e tente de novo.";
+  if(/invalid-action-code|expired-action-code/.test(c))return "Esse link já foi usado ou venceu. Peça um link novo.";
+  if(/network/.test(c))return "Sem internet. Confira a conexão e tente de novo.";
+  if(/too-many-requests|quota/.test(c))return "Muitas tentativas agora. Espere alguns minutos e tente de novo.";
+  return "Não deu certo entrar ("+(c||"erro")+"). Tente de novo ou fale com o suporte.";}
+function iniciarAuth(){
+  if(!fbOk()){if(sessaoValida()){liberar();}else{mostrarGate("entrar");gateMsg("Sem internet para entrar. Conecte e recarregue a página.");}return;}
+  if(!firebase.apps.length)firebase.initializeApp({apiKey:FIREBASE.apiKey,authDomain:FIREBASE.projectId+".firebaseapp.com",projectId:FIREBASE.projectId});
+  const a=firebase.auth();a.languageCode="pt";
+  if(a.isSignInWithEmailLink(location.href)){
+    let em=localStorage.getItem("rc_email_link");
+    if(!em)em=prompt("Para terminar de entrar, digite o seu e-mail:");
+    if(em){gateMsg("Entrando…");a.signInWithEmailLink(em.trim(),location.href).then(()=>{localStorage.removeItem("rc_email_link");history.replaceState(null,"",location.pathname+(ADMIN_URL?"?admin=1":""));}).catch(e=>{mostrarGate("entrar");gateMsg(erroAuth(e));});}
+  }
+  a.onAuthStateChanged(async u=>{_user=u;_token=null;_admin=false;
+    if(!u){_liberado=false;localStorage.removeItem("rc_sessao");mostrarGate("entrar");return;}
+    await conferirAluno();});
+}
+async function tokenAtual(){if(!_user)return "";if(!_token||Date.now()-_tokenAt>40*60e3){_token=await _user.getIdToken();_tokenAt=Date.now();}return _token;}
+async function souAdmin(){try{const r=await fetch(`${fsBase()}/alunos?pageSize=1&key=${FIREBASE.apiKey}`,{headers:await hdr()});return r.ok;}catch(e){return false;}}
+async function conferirAluno(){
+  if(!_user)return;const em=String(_user.email||"").toLowerCase();
+  const silencioso=sessaoValida(em);if(!silencioso){mostrarGate("entrar");gateMsg("Conferindo o seu acesso…");}
+  try{
+    const r=await fetch(`${fsBase()}/alunos/${encodeURIComponent(em)}?key=${FIREBASE.apiKey}`,{headers:await hdr()});
+    let ok=false;
+    if(r.ok){const d=await r.json();ok=!(d.fields&&d.fields.ativo&&d.fields.ativo.booleanValue===false);}
+    else if(r.status!==404&&r.status!==403)throw new Error("rede "+r.status);
+    _admin=await souAdmin();
+    if(ok||_admin){salvarSessao(em);liberar();return;}
+    _liberado=false;localStorage.removeItem("rc_sessao");$("g-neg-email").textContent=em;gateMsg("");mostrarGate("negado");
+  }catch(e){
+    if(silencioso){liberar();return;}
+    mostrarGate("entrar");gateMsg("Não consegui conferir o seu acesso agora. Confira a internet e toque em Entrar de novo.");
+  }
+}
+function liberar(){const era=_liberado;_liberado=true;$("gate").classList.remove("on");gateMsg("");
+  if(!era){if(!chave())setTimeout(abrirCfg,500);puxarSync(false,true);if(ADMIN_URL&&_admin)setTimeout(abrirAdmin,600);}
+  if(document.querySelector("#ov-cfg.on"))montarConta();}
+async function entrarGoogle(){if(!fbOk()){gateMsg("Sem internet para entrar. Conecte e recarregue a página.");return;}
+  gateMsg("");const pv=new firebase.auth.GoogleAuthProvider();pv.setCustomParameters({prompt:"select_account"});
+  try{await firebase.auth().signInWithPopup(pv);}catch(e){gateMsg(erroAuth(e));}}
+async function enviarLink(){if(!fbOk()){gateMsg("Sem internet para entrar. Conecte e recarregue a página.");return;}
+  const em=$("g-email").value.trim().toLowerCase();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){gateMsg("Digite o seu e-mail (o mesmo da compra).");$("g-email").focus();return;}
+  gateMsg("Enviando…");
+  try{await firebase.auth().sendSignInLinkToEmail(em,{url:location.origin+location.pathname+(ADMIN_URL?"?admin=1":""),handleCodeInApp:true});
+    localStorage.setItem("rc_email_link",em);
+    gateMsg("📬 Pronto! Enviamos um link para "+em+". Abra o e-mail neste aparelho e toque no link. Não chegou? Olhe no spam ou nas promoções.");
+  }catch(e){gateMsg(erroAuth(e));}}
+async function sairConta(){if(!confirm("Sair desta conta neste aparelho? As letras continuam guardadas na nuvem."))return;
+  localStorage.removeItem("rc_sessao");_liberado=false;fecharOv("ov-cfg");
+  try{if(fbOk())await firebase.auth().signOut();}catch(e){}mostrarGate("entrar");gateMsg("");}
+function ajudaAcesso(){const em=(_user&&_user.email)||$("g-email").value.trim()||"(não informei)";
+  window.open("https://wa.me/5511926029852?text="+encodeURIComponent("Olá! Comprei o curso e não estou conseguindo entrar no Robô Compositor IA.\nE-mail da compra: "+em+"\n(Vou mandar um print da tela.)"),"_blank");}
+function montarConta(){const el=$("conta");if(!el)return;
+  if(!_user){el.innerHTML="";el.style.display="none";return;}el.style.display="";
+  el.innerHTML=`👤 <b>${esc(_user.email||"")}</b>${_admin?`<button class="btn sm gold" onclick="abrirAdmin()">🛠 Alunos</button>`:""}<button class="btn sm" onclick="sairConta()">Sair</button>`;}
+/* área do administrador */
+async function abrirAdmin(){if(!_admin){toast("Só o administrador abre esta área","err");return;}
+  fecharOv("ov-cfg");abrirOv("ov-adm");$("adm-lista").innerHTML='<div class="adm-it"><span>Carregando…</span></div>';await admCarregar();}
+async function admCarregar(){_admLista=[];let tk="";
+  try{do{const r=await fetch(`${fsBase()}/alunos?pageSize=300${tk?"&pageToken="+encodeURIComponent(tk):""}&key=${FIREBASE.apiKey}`,{headers:await hdr()});
+      if(!r.ok)throw new Error("lista "+r.status);const d=await r.json();
+      (d.documents||[]).forEach(x=>{const f=x.fields||{};_admLista.push({email:decodeURIComponent(x.name.split("/alunos/")[1]),ativo:!(f.ativo&&f.ativo.booleanValue===false),em:Number((f.em&&f.em.integerValue)||0)});});
+      tk=d.nextPageToken||"";}while(tk);
+    _admLista.sort((a,b)=>b.em-a.em);admRender();
+  }catch(e){$("adm-lista").innerHTML='<div class="adm-it"><span>Não consegui carregar a lista. Confira a internet.</span></div>';}}
+function admRender(){const q=$("adm-busca").value.trim().toLowerCase();const v=_admLista.filter(x=>!q||x.email.includes(q));
+  $("adm-n").textContent=_admLista.filter(x=>x.ativo).length+" ativos";
+  $("adm-lista").innerHTML=v.length?v.slice(0,500).map(x=>`<div class="adm-it ${x.ativo?"":"off"}"><span>${esc(x.email)}</span>${x.ativo?`<button class="btn sm" onclick="admAtivo('${esc(x.email)}',false)">Bloquear</button>`:`<button class="btn sm gold" onclick="admAtivo('${esc(x.email)}',true)">Reativar</button>`}</div>`).join(""):'<div class="adm-it"><span>Nenhum aluno ainda.</span></div>';}
+async function admGravar(emails,ativo){
+  for(let i=0;i<emails.length;i+=400){const parte=emails.slice(i,i+400);
+    const writes=parte.map(em=>({update:{name:`projects/${FIREBASE.projectId}/databases/(default)/documents/alunos/${em}`,fields:{ativo:{booleanValue:ativo},em:{integerValue:String(Date.now())},origem:{stringValue:"manual"}}}}));
+    const r=await fetch(`${fsBase()}:commit?key=${FIREBASE.apiKey}`,{method:"POST",headers:await hdr({"Content-Type":"application/json"}),body:JSON.stringify({writes})});
+    if(!r.ok)throw new Error("gravar "+r.status);}}
+async function admLiberar(){const t=$("adm-txt").value;const ems=[...new Set((t.match(/[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/g)||[]).map(x=>x.toLowerCase().replace(/\.+$/,"")))];
+  if(!ems.length){toast("Não achei nenhum e-mail no texto","err");return;}
+  try{await admGravar(ems,true);$("adm-txt").value="";toast("✅ "+ems.length+(ems.length>1?" e-mails liberados":" e-mail liberado"));await admCarregar();}
+  catch(e){toast("Não consegui liberar. Confira a internet e as regras do Firebase.","err");}}
+async function admAtivo(em,ativo){if(!ativo&&!confirm("Bloquear o acesso de "+em+"?"))return;
+  try{await admGravar([em],ativo);const x=_admLista.find(y=>y.email===em);if(x)x.ativo=ativo;admRender();toast(ativo?"✅ Acesso reativado":"🚫 Acesso bloqueado");}
+  catch(e){toast("Não consegui salvar. Confira a internet.","err");}}
 /* v33 · levar a chave para o outro aparelho */
 function montarMinhaChave(){const el=$("minha-chave");if(!el)return;
   el.innerHTML=chave()?`<div class="row"><button class="btn sm gold" onclick="copiar(chave(),'Chave copiada! Guarde num lugar seguro')">📋 Copiar minha chave</button><button class="btn sm" onclick="mandarChaveWhats()">💬 Mandar para mim no WhatsApp</button></div>`:"";}
 function mandarChaveWhats(){
   if(!confirm("Vai abrir o WhatsApp com a sua chave. Mande SÓ para você mesmo (na conversa \"Você\" / com o seu próprio número). Nunca mande para outra pessoa. Continuar?"))return;
-  const t="🔑 Minha chave do Robô Compositor IA (NÃO compartilhe):\n"+chave()+"\n\nNo outro aparelho: abra o robô › ⚙️ Configuração › cole esta chave › Conectar. As letras aparecem sozinhas.";
+  const t="🔑 Minha chave do Robô Compositor IA (NÃO compartilhe):\n"+chave()+"\n\nNo outro aparelho: entre no robô com o mesmo e-mail › ⚙️ Configuração › cole esta chave › Conectar.";
   window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank");}
 /* v31 · sincronizar as letras entre aparelhos (mesma chave = mesmas letras) */
 // Preencha com os dados do seu projeto Firebase (Configurações do projeto › Seus apps › Config). Vazio = sem sincronização.
 const FIREBASE={apiKey:"AIzaSyCNs4ynOUY9OMf5eQSntseXG5fyjkzP53I",projectId:"robo-compositor"};
 let _syncGaveta=null,_syncTimer=null,_syncRodando=false,_syncDeNovo=false,_syncUlt=0,_syncErro="";
-function syncLigado(){return !!(FIREBASE.apiKey&&FIREBASE.projectId&&chave());}
-async function gavetaId(){if(_syncGaveta&&_syncGaveta.k===chave())return _syncGaveta.id;const id=await sha256("robo-compositor:sync:"+chave());_syncGaveta={k:chave(),id};return id;}
+function syncLigado(){return !!(FIREBASE.apiKey&&FIREBASE.projectId&&_user&&_liberado);}
+async function gavetaId(){return _user.uid;}
 function apagadas(){try{return JSON.parse(localStorage.getItem("rc_apagadas")||"{}");}catch(e){return {};}}
 function marcarApagada(id){const a=apagadas();a[id]=Date.now();localStorage.setItem("rc_apagadas",JSON.stringify(a));}
 function paraNuvem(l){const c=JSON.parse(JSON.stringify(l));delete c.hist;return c;}
@@ -589,14 +724,16 @@ function mesclar(loc,nuv,apL,apN){
   [...nuv,...loc].forEach(l=>{if(!l||!l.id)return;const o=m.get(l.id);if(!o||(l.mod||0)>(o.mod||0)){const h=o&&o.hist;m.set(l.id,h&&!l.hist?{...l,hist:h}:l);}else if(l.hist&&!o.hist)o.hist=l.hist;});
   const out=[...m.values()].filter(l=>!(ap[l.id]&&ap[l.id]>=(l.mod||0)));
   out.sort((a,b)=>b.id-a.id);return {letras:out.slice(0,200),ap};}
-function urlDoc(id){return `https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/databases/(default)/documents/gavetas/${id}?key=${FIREBASE.apiKey}`;}
-async function lerNuvem(id){const r=await fetch(urlDoc(id));if(r.status===404)return {letras:[],ap:{},instr:"",ut:null};
+function fsBase(){return `https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/databases/(default)/documents`;}
+function urlDoc(id){return `${fsBase()}/usuarios/${id}?key=${FIREBASE.apiKey}`;}
+async function hdr(extra){return Object.assign({Authorization:"Bearer "+await tokenAtual()},extra||{});}
+async function lerNuvem(id){const r=await fetch(urlDoc(id),{headers:await hdr()});if(r.status===404)return {letras:[],ap:{},instr:"",ut:null};
   if(!r.ok)throw new Error("nuvem "+r.status);const d=await r.json(),f=d.fields||{};
   let pac={};try{pac=JSON.parse((f.dados&&f.dados.stringValue)||"{}");}catch(e){}
   return {letras:pac.letras||[],ap:pac.apagadas||{},instr:pac.instr||"",ut:d.updateTime||null};}
 async function gravarNuvem(id,pac,ut){
   const u=urlDoc(id)+(ut?"&currentDocument.updateTime="+encodeURIComponent(ut):"&currentDocument.exists=false");
-  const r=await fetch(u,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:{dados:{stringValue:JSON.stringify(pac)},quando:{integerValue:String(Date.now())},app:{stringValue:"robo-compositor"}}})});
+  const r=await fetch(u,{method:"PATCH",headers:await hdr({"Content-Type":"application/json"}),body:JSON.stringify({fields:{dados:{stringValue:JSON.stringify(pac)},quando:{integerValue:String(Date.now())},app:{stringValue:"robo-compositor"}}})});
   if(r.status===400||r.status===409||r.status===412){const t=await r.text();if(/FAILED_PRECONDITION|ALREADY_EXISTS|NOT_FOUND/.test(t))return false;throw new Error("nuvem "+r.status);}
   if(!r.ok)throw new Error("nuvem "+r.status);return true;}
 async function sincronizar(gravar){
@@ -631,11 +768,11 @@ function agendarSync(){if(!syncLigado())return;clearTimeout(_syncTimer);_syncTim
 function puxarSync(soSeVelho,forcar){if(!syncLigado())return;if(!forcar&&soSeVelho&&Date.now()-_syncUlt<5000)return;sincronizar(true);}
 function syncStatusUI(estado){const el=$("sync-st");if(!el)return;const h=$("lib-hint");
   if(!FIREBASE.apiKey||!FIREBASE.projectId){el.innerHTML="";return;}
-  if(!chave()){el.innerHTML="☁️ Conecte a sua IA para sincronizar as letras entre seus aparelhos";if(h)h.style.display="";return;}
+  if(!_user){el.innerHTML="";if(h)h.style.display="";return;}
   if(h)h.style.display="none";
   if(estado==="…"||_syncRodando){el.innerHTML="☁️ Sincronizando…";return;}
   if(_syncErro){el.innerHTML=`⚠️ ${esc(_syncErro)} <button onclick="sincronizar(true)">Tentar agora</button>`;return;}
-  el.innerHTML=_syncUlt?`☁️ Sincronizado às ${new Date(_syncUlt).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})} · as mesmas letras em todo aparelho com a sua chave <button onclick="sincronizar(true)">Atualizar</button>`:"☁️ Sincronização ligada";}
+  el.innerHTML=_syncUlt?`☁️ Sincronizado às ${new Date(_syncUlt).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})} · as mesmas letras em todo aparelho em que você entrar com este e-mail <button onclick="sincronizar(true)">Atualizar</button>`:"☁️ Sincronização ligada";}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")puxarSync(true);});
 window.addEventListener("online",()=>puxarSync(false,true));
 let _tt;function toast(m,tipo){if(tipo==="err")_ultimoErro=m;const t=$("toast");t.textContent=m;t.className="toast on"+(tipo==="err"?" err":"");clearTimeout(_tt);_tt=setTimeout(()=>t.className="toast",3200);}
@@ -716,7 +853,7 @@ async function validarChave(){
   b.disabled=true;b.textContent="...";
   try{
     const ids=await buscarModelos(k);
-    localStorage.setItem("rc_key",k);montarMinhaChave();setTimeout(()=>{_syncGaveta=null;puxarSync(false,true);},300);
+    localStorage.setItem("rc_key",k);montarMinhaChave();
     aplicarTipo(ids);
     preencherModelos(ids);
     b.textContent="✓ OK";b.style.background="var(--ok)";statusChave();toast("✅ IA conectada! Pode criar a sua letra.");
@@ -1211,18 +1348,12 @@ function baixarTxt(l){baixar((l.title||"letra").replace(/[^\wÀ-ú -]/g,"").trim
 function baixarTodas(){if(!letras.length){toast("Nenhuma letra para baixar","err");return;}baixar("minhas-letras.txt",letras.map(txtDe).join("\n\n════════════════════\n\n"));}
 
 // ══════════ CONFIGURAÇÕES ══════════
-function abrirCfg(){montarMinhaChave();$("gem-key").value=chave();const b=$("btn-key");if(chave()){b.textContent="✓ OK";b.style.background="var(--ok)";}else{b.textContent="Conectar";b.style.background="";}abrirOv("ov-cfg");}
+function abrirCfg(){montarMinhaChave();montarConta();$("gem-key").value=chave();const b=$("btn-key");if(chave()){b.textContent="✓ OK";b.style.background="var(--ok)";}else{b.textContent="Conectar";b.style.background="";}abrirOv("ov-cfg");}
 function salvarInstr(){localStorage.setItem("rc_instr",$("instr").value.trim());toast("✅ Instruções salvas");}
 
 
 // ══════════ CÓDIGO DE ACESSO (para trocar o código, peça ao Claude o novo "hash") ══════════
-const CODIGO_HASH="29ed3ff17d69b6ecb3505f69dad4cdb39b08053a5c8f6691269a26bdb33173ae"; // código atual: MUSICA2027
 async function sha256(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");}
-async function entrar(){const c=$("gate-cod").value.trim().toUpperCase();if(!c){toast("Digite o código","err");return;}
-  let h="";try{h=await sha256(c);}catch(e){toast("Abra o robô pelo link oficial (https)","err");return;}
-  if(h===CODIGO_HASH){localStorage.setItem("rc_acesso",h);$("gate").classList.remove("on");toast("✅ Bem-vindo!");if(!chave())setTimeout(abrirCfg,500);}
-  else{toast("Código incorreto. Confira na área de membros.","err");}}
-function precisaCodigo(){return localStorage.getItem("rc_acesso")!==CODIGO_HASH;}
 
 // ══════════ OCASIÕES ══════════
 const OCASIOES=[
@@ -1276,7 +1407,7 @@ function verExemplo(){
 
 // ══════════ INÍCIO ══════════
 // link para começar do zero (gravar vídeo / testar como aluno novo): robo-compositor.html?zerar=1
-if(/[?&]zerar=1/.test(location.search)){["rc_acesso","rc_key","rc_model","rc_inst_ok","rc_sel"].forEach(k=>localStorage.removeItem(k));history.replaceState(null,"",location.pathname);}
+if(/[?&]zerar=1/.test(location.search)){["rc_acesso","rc_sessao","rc_key","rc_model","rc_inst_ok","rc_sel"].forEach(k=>localStorage.removeItem(k));try{indexedDB.deleteDatabase("firebaseLocalStorageDb");}catch(e){}history.replaceState(null,"",location.pathname);}
 aplicarTema(localStorage.getItem("rc_tema")||"dia");
 if(VIDEO_CHAVE)$("btn-video").style.display="";
 montarForm();statusChave();
@@ -1291,10 +1422,10 @@ $("lib-n").textContent=letras.length;
   aplicarTipo(lista);preencherModelos(lista);
 }catch(e){}})();
 montarOcasioes();
-setTimeout(()=>puxarSync(false,true),900);
 $("gate-logo").src=document.querySelector("img.logo").src;
-if(precisaCodigo())$("gate").classList.add("on");
-else if(!chave())setTimeout(abrirCfg,600);
+localStorage.removeItem("rc_acesso");
+if(sessaoValida())_liberado=false;else mostrarGate("entrar");
+iniciarAuth();
 </script>
 </body>
 </html>
