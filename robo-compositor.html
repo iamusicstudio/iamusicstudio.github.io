@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Robô Compositor IA · v35 · 2026-12-23 -->
+<!-- Robô Compositor IA · v36 · 2026-12-23 -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
@@ -41,9 +41,10 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 header{position:sticky;top:0;z-index:20;background:var(--hdr);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--line)}
 .hd{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:8px;padding:10px 14px}
 .logo{width:46px;height:46px;border-radius:50%;object-fit:contain;flex-shrink:0;box-shadow:0 2px 8px rgba(40,20,60,.22)}
-.brand{min-width:0}
-.brand b{display:block;font-family:var(--f-disp);font-weight:700;font-size:16px;letter-spacing:-.2px;white-space:nowrap}
-.brand span{display:block;font-size:11.5px;color:var(--mut)}
+.brand{min-width:0;flex:1 1 auto;overflow:hidden}
+.brand b{display:block;font-family:var(--f-disp);font-weight:700;font-size:16px;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand span{display:block;font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:420px){.hd{gap:6px;padding:10px 10px}.hd .ib{width:35px;height:35px;border-radius:11px}.hd .logo{width:40px;height:40px}.brand b{font-size:14.5px}.brand span{font-size:10.5px}}
 .hd-sp{flex:1}
 .ib{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;position:relative;flex-shrink:0;color:var(--txt)}
 .ib .n{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;border-radius:9px;background:var(--metal);color:#2A1E05;font-size:10px;font-weight:800;display:grid;place-items:center;padding:0 4px}
@@ -134,6 +135,35 @@ a{color:var(--gold2);font-weight:600}
 .pm audio{width:100%;margin-top:6px}
 .pm .pm-nome{font-size:13px;color:var(--mut);margin-top:4px;word-break:break-word}
 .pm .pm-falta{font-size:13.5px;padding:10px 12px;border-radius:12px;background:var(--card2);border:1.5px dashed var(--line)}
+.ib .lk{position:absolute;bottom:-5px;right:-5px;font-size:10px;line-height:1}
+.ib .lk[hidden]{display:none}
+.cc{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.cc-h{display:flex;align-items:center;gap:10px;font-family:var(--f-disp);font-weight:800;font-size:16.5px;margin-bottom:10px;letter-spacing:-.2px}
+.cc-n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--metal);color:#2A1E05;font-size:14px;flex:none}
+.cg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cg label{display:flex;flex-direction:column;justify-content:space-between;gap:5px;font-size:12.5px;font-weight:700;color:var(--mut);line-height:1.25}
+.cg input,.ct-row input{width:100%;background:var(--card2);border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;font:inherit;font-size:16px;font-weight:700;color:var(--txt);outline:none}
+.cg input:focus,.ct-row input:focus{border-color:var(--gold)}
+.cr{margin-top:12px;display:grid;gap:8px}
+.cr .k{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:10px 12px;border-radius:12px;background:var(--card2);font-size:14px}
+.cr .k b{font-size:17px;white-space:nowrap}
+.cr .k.big{background:var(--metal);color:#2A1E05}
+.cr .k.big b{font-size:21px}
+.cr .k.ok b{color:var(--ok)}.cr .k.no b{color:var(--err)}
+.cr .msg{font-size:13.5px;line-height:1.5;padding:10px 12px;border-radius:12px;border:1.5px dashed var(--line)}
+.ct-row{display:grid;grid-template-columns:1fr 92px 34px;gap:6px;align-items:start;margin-bottom:8px}
+.ct-row .d{grid-column:1/3}
+.ct-row input.n{font-weight:800}.ct-row input.d{font-weight:600;font-size:14px}
+.ct-row .x2{width:34px;height:42px;border-radius:10px;border:1.5px solid var(--line);background:var(--card2);color:var(--mut);font-size:15px;cursor:pointer}
+.ct-sep{font-size:12px;font-weight:800;color:var(--mut);margin:12px 0 6px;letter-spacing:.3px}
+.calc-trava{position:absolute;inset:60px 0 0;z-index:4;display:flex;align-items:flex-start;justify-content:center;padding:28px 18px;background:linear-gradient(180deg,rgba(0,0,0,0) 0,var(--bg) 220px)}
+.ov#ov-calc .sheet{position:relative}
+.ct-box{width:100%;max-width:420px;background:var(--card);border:1.5px solid var(--gold);border-radius:22px;padding:20px;text-align:center;box-shadow:0 20px 50px -20px rgba(40,20,60,.5)}
+.ct-box .ct-ico{font-size:34px}
+.ct-box b{display:block;font-family:var(--f-disp);font-size:20px;margin:6px 0 10px;letter-spacing:-.3px}
+.ct-box ul{list-style:none;padding:0;margin:0 0 16px;text-align:left;font-size:14.5px;line-height:1.9}
+.calc-borrado #calc-corpo{filter:blur(5px);pointer-events:none;user-select:none}
+@media (max-width:360px){.cg{grid-template-columns:1fr}}
 .multi{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--card2);border:1.5px solid var(--line);font-size:13.5px;line-height:1.5}
 .multi>b{display:block;font-size:14.5px;margin-bottom:4px}
 .multi .row{margin-top:10px}
@@ -262,6 +292,7 @@ a{color:var(--gold2);font-weight:600}
   <div class="brand"><b>Robô Compositor IA</b><span>by IA Music Studio</span></div>
   <div class="hd-sp"></div>
   <button class="ib" onclick="trocarTema()" title="Dia / noite" aria-label="Trocar dia e noite" id="btn-tema"><svg class="i" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
+  <button class="ib" onclick="abrirCalc()" title="Calculadora de lucro" aria-label="Calculadora de lucro" id="btn-calc"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></svg><span class="lk" id="calc-lk">🔒</span></button>
   <button class="ib" onclick="abrirLib()" title="Minhas letras" aria-label="Minhas letras"><svg class="i" viewBox="0 0 24 24"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5zM5 19.5A1.5 1.5 0 0 0 6.5 21H19M9 7h6"/></svg><span class="n" id="lib-n">0</span></button>
   <button class="ib" onclick="abrirCfg()" title="Configurar IA" aria-label="Configurar a IA"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span class="dot" id="cfg-dot"></span></button>
 </div></header>
@@ -321,6 +352,9 @@ a{color:var(--gold2);font-weight:600}
   <div class="grid2" id="c-voz"></div>
   <div class="lbl">Timbre (opcional)</div>
   <div class="chips" id="c-timbre"></div>
+  <div class="lbl">🎤 Cantor ou banda de referência <span style="font-weight:500">(opcional)</span></div>
+  <input type="text" id="ref-art" placeholder="Ex.: Henrique e Juliano, Marília Mendonça" autocomplete="off" oninput="sel.ref=this.value;salvarSel()">
+  <div class="hint">O robô entende o estilo desse artista e descreve o som para o Suno, sem citar o nome (o Suno não aceita nomes de artistas). A letra continua 100% original.</div>
 
   <div class="etapa"><span>5</span><h2>Ritmo e tamanho</h2></div>
   <div class="chips" id="c-ritmo"></div>
@@ -420,6 +454,52 @@ a{color:var(--gold2);font-weight:600}
   <div class="hint">Reembolso? Toque em <b>Bloquear</b>: a pessoa perde o acesso na próxima vez que abrir o robô (ou em até 7 dias, se ficar sem internet).</div>
 </div></div>
 
+<div class="ov" id="ov-calc" onclick="if(event.target===this)fecharOv('ov-calc')"><div class="sheet">
+  <div class="sheet-h"><b>💰 Calculadora de Lucro</b><button class="x" onclick="fecharOv('ov-calc')">✕</button></div>
+  <div id="calc-trava" class="calc-trava" style="display:none">
+    <div class="ct-box">
+      <div class="ct-ico">🔒</div>
+      <b>Descubra quanto cobrar e quanto lucrar</b>
+      <ul><li>💵 O preço certo de cada música</li><li>📣 Se o seu anúncio dá lucro ou prejuízo</li><li>🎯 Quantas vendas faltam para a sua meta</li><li>📋 Tabela de preços pronta para mandar ao cliente</li></ul>
+      <button class="btn gold" style="width:100%;padding:14px;font-size:16px" onclick="comprarCalc()">🔓 Desbloquear por R$ 19</button>
+      <button class="btn sm" style="margin-top:10px" onclick="conferirAluno().then(()=>{calcUI();if(_calc)toast('🎉 Calculadora liberada!');else toast('Ainda não chegou a confirmação da compra. Tente em alguns minutos.');})">Já comprei: atualizar</button>
+    </div>
+  </div>
+  <div id="calc-corpo">
+    <div class="cc"><div class="cc-h"><span class="cc-n">1</span>Quanto cobrar por música</div>
+      <div class="cg">
+        <label>Plano da IA de música por mês (R$)<input type="number" inputmode="decimal" id="c-plano"></label>
+        <label>Músicas que você faz por mês<input type="number" inputmode="numeric" id="c-musmes"></label>
+        <label>Taxa da plataforma / cartão / Pix (%)<input type="number" inputmode="decimal" id="c-taxa"></label>
+        <label>Minutos gastos por música<input type="number" inputmode="numeric" id="c-min"></label>
+        <label>Quanto vale 1 hora sua (R$)<input type="number" inputmode="decimal" id="c-hora"></label>
+        <label>Lucro que você quer (%)<input type="number" inputmode="decimal" id="c-marg"></label>
+      </div>
+      <div class="cr" id="r1"></div>
+    </div>
+    <div class="cc"><div class="cc-h"><span class="cc-n">2</span>O seu anúncio dá lucro?</div>
+      <div class="cg">
+        <label>Investimento por dia no anúncio (R$)<input type="number" inputmode="decimal" id="c-inv"></label>
+        <label>Custo por conversa no WhatsApp (R$)<input type="number" inputmode="decimal" id="c-cpc"></label>
+        <label>De cada 10 conversas, quantas compram<input type="number" inputmode="decimal" id="c-fech"></label>
+        <label>Preço que você cobra (R$) <small style="font-weight:600">(vazio = pacote mais barato)</small><input type="number" inputmode="decimal" id="c-preco"></label>
+      </div>
+      <div class="cr" id="r2"></div>
+    </div>
+    <div class="cc"><div class="cc-h"><span class="cc-n">3</span>Meta do mês</div>
+      <div class="cg"><label>Quanto você quer lucrar no mês (R$)<input type="number" inputmode="decimal" id="c-meta"></label></div>
+      <div class="cr" id="r3"></div>
+    </div>
+    <div class="cc"><div class="cc-h"><span class="cc-n">4</span>Minha tabela de preços</div>
+      <div class="hint" style="margin-top:0">Edite os nomes, o que vem incluso e os preços. Depois mande para o cliente com um toque.</div>
+      <div id="c-tab"></div>
+      <div class="row" style="margin-top:6px"><button class="btn sm" onclick="tabAdd('p')">➕ Pacote</button><button class="btn sm" onclick="tabAdd('a')">➕ Adicional</button><button class="btn sm" onclick="tabPadrao()">↩️ Voltar ao modelo</button></div>
+      <div class="row" style="margin-top:12px"><button class="btn gold" style="flex:1" onclick="tabWhats()">💬 Mandar no WhatsApp</button><button class="btn" onclick="copiar(tabTexto(),'Tabela copiada!')">📋 Copiar</button></div>
+    </div>
+    <div class="hint" style="text-align:center">Os valores ficam salvos neste aparelho.</div>
+  </div>
+</div></div>
+
 <!-- Ocasião guiada -->
 <div class="ov" id="ov-oc" onclick="if(event.target===this)fecharOv('ov-oc')"><div class="sheet">
   <div class="sheet-h"><b id="oc-tit">Ocasião</b><button class="x" onclick="fecharOv('ov-oc')">✕</button></div>
@@ -456,7 +536,7 @@ function pedirAjuda(){
     "IA conectada: "+(chave()?"sim":"não")+"\n"+
     "Modelo: "+modelo()+"\n"+
     "Aparelho: "+aparelho+" · "+nav+"\n"+
-    "Versão: v35\n"+
+    "Versão: v36\n"+
     (_ultimoErro?"Último erro: "+_ultimoErro:"");
   window.open("https://wa.me/"+SUPORTE_WHATS+"?text="+encodeURIComponent(msg),"_blank");
 }
@@ -517,7 +597,7 @@ const EXTRAS=[
 const SUNO_TAG={"Introdução":"[Intro]","Intro":"[Intro]","Verso 1":"[Verse 1]","Verso 2":"[Verse 2]","Verso 3":"[Verse 3]","Verso Final":"[Outro]","Pré-Refrão":"[Pre-Chorus]","Pré-Refrão 2":"[Pre-Chorus]","Refrão":"[Chorus]","Refrão 2":"[Chorus]","Refrão 3":"[Chorus]","Refrão Final":"[Final Chorus]","Ponte":"[Bridge]","Bridge":"[Bridge]","Outro":"[Outro]"};
 
 // ══════════ ESTADO ══════════
-let modo="ideia", sel={genero:"sertanejo",clima:"romantico",voz:"m",timbre:"",ritmo:"90",tam:"normal",extras:[],intro:""};
+let modo="ideia", sel={genero:"sertanejo",clima:"romantico",voz:"m",timbre:"",ritmo:"90",tam:"normal",extras:[],intro:"",ref:""};
 const INTROS=[
  {id:"",l:"Sem introdução"},
  {id:"violao",l:"Violão dedilhado",en:"Emotional fingerpicked acoustic guitar solo intro"},
@@ -608,7 +688,7 @@ async function tocarDaLib(id){const a=audioEl();
 
 /* v35 · login com Google ou link no e-mail + lista de alunos */
 const ADMIN_URL=/[?&]admin=1/.test(location.search);
-let _user=null,_token=null,_tokenAt=0,_liberado=false,_admin=false,_admLista=[];
+let _user=null,_token=null,_tokenAt=0,_liberado=false,_admin=false,_admLista=[],_calc=localStorage.getItem("rc_calc_ok")==="1";
 function fbOk(){return !!(window.firebase&&firebase.auth);}
 function gateMsg(t){$("g-msg").textContent=t||"";}
 function mostrarGate(modo){$("gate").classList.add("on");$("g-entrar").style.display=modo==="entrar"?"":"none";$("g-negado").style.display=modo==="negado"?"":"none";}
@@ -645,9 +725,9 @@ async function conferirAluno(){
   try{
     const r=await fetch(`${fsBase()}/alunos/${encodeURIComponent(em)}?key=${FIREBASE.apiKey}`,{headers:await hdr()});
     let ok=false;
-    if(r.ok){const d=await r.json();ok=!(d.fields&&d.fields.ativo&&d.fields.ativo.booleanValue===false);}
+    if(r.ok){const d=await r.json(),f=d.fields||{};ok=!!(f.ativo&&f.ativo.booleanValue===true);_calc=!!(f.calc&&f.calc.booleanValue===true);}
     else if(r.status!==404&&r.status!==403)throw new Error("rede "+r.status);
-    _admin=await souAdmin();
+    _admin=await souAdmin();if(_admin)_calc=true;localStorage.setItem("rc_calc_ok",_calc?"1":"0");calcUI();
     if(ok||_admin){salvarSessao(em);liberar();return;}
     _liberado=false;localStorage.removeItem("rc_sessao");$("g-neg-email").textContent=em;gateMsg("");mostrarGate("negado");
   }catch(e){
@@ -683,16 +763,16 @@ async function abrirAdmin(){if(!_admin){toast("Só o administrador abre esta ár
 async function admCarregar(){_admLista=[];let tk="";
   try{do{const r=await fetch(`${fsBase()}/alunos?pageSize=300${tk?"&pageToken="+encodeURIComponent(tk):""}&key=${FIREBASE.apiKey}`,{headers:await hdr()});
       if(!r.ok)throw new Error("lista "+r.status);const d=await r.json();
-      (d.documents||[]).forEach(x=>{const f=x.fields||{};_admLista.push({email:decodeURIComponent(x.name.split("/alunos/")[1]),ativo:!(f.ativo&&f.ativo.booleanValue===false),em:Number((f.em&&f.em.integerValue)||0)});});
+      (d.documents||[]).forEach(x=>{const f=x.fields||{};_admLista.push({email:decodeURIComponent(x.name.split("/alunos/")[1]),ativo:!!(f.ativo&&f.ativo.booleanValue===true),calc:!!(f.calc&&f.calc.booleanValue===true),em:Number((f.em&&f.em.integerValue)||0)});});
       tk=d.nextPageToken||"";}while(tk);
     _admLista.sort((a,b)=>b.em-a.em);admRender();
   }catch(e){$("adm-lista").innerHTML='<div class="adm-it"><span>Não consegui carregar a lista. Confira a internet.</span></div>';}}
 function admRender(){const q=$("adm-busca").value.trim().toLowerCase();const v=_admLista.filter(x=>!q||x.email.includes(q));
   $("adm-n").textContent=_admLista.filter(x=>x.ativo).length+" ativos";
-  $("adm-lista").innerHTML=v.length?v.slice(0,500).map(x=>`<div class="adm-it ${x.ativo?"":"off"}"><span>${esc(x.email)}</span>${x.ativo?`<button class="btn sm" onclick="admAtivo('${esc(x.email)}',false)">Bloquear</button>`:`<button class="btn sm gold" onclick="admAtivo('${esc(x.email)}',true)">Reativar</button>`}</div>`).join(""):'<div class="adm-it"><span>Nenhum aluno ainda.</span></div>';}
+  $("adm-lista").innerHTML=v.length?v.slice(0,500).map(x=>`<div class="adm-it ${x.ativo?"":"off"}"><span>${esc(x.email)}${x.calc?' <small title="Comprou a calculadora">💰</small>':''}</span>${x.ativo?`<button class="btn sm" onclick="admAtivo('${esc(x.email)}',false)">Bloquear</button>`:`<button class="btn sm gold" onclick="admAtivo('${esc(x.email)}',true)">Reativar</button>`}</div>`).join(""):'<div class="adm-it"><span>Nenhum aluno ainda.</span></div>';}
 async function admGravar(emails,ativo){
   for(let i=0;i<emails.length;i+=400){const parte=emails.slice(i,i+400);
-    const writes=parte.map(em=>({update:{name:`projects/${FIREBASE.projectId}/databases/(default)/documents/alunos/${em}`,fields:{ativo:{booleanValue:ativo},em:{integerValue:String(Date.now())},origem:{stringValue:"manual"}}}}));
+    const writes=parte.map(em=>({update:{name:`projects/${FIREBASE.projectId}/databases/(default)/documents/alunos/${em}`,fields:{ativo:{booleanValue:ativo},em:{integerValue:String(Date.now())},origem:{stringValue:"manual"}}},updateMask:{fieldPaths:["ativo","em","origem"]}}));
     const r=await fetch(`${fsBase()}:commit?key=${FIREBASE.apiKey}`,{method:"POST",headers:await hdr({"Content-Type":"application/json"}),body:JSON.stringify({writes})});
     if(!r.ok)throw new Error("gravar "+r.status);}}
 async function admLiberar(){const t=$("adm-txt").value;const ems=[...new Set((t.match(/[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/g)||[]).map(x=>x.toLowerCase().replace(/\.+$/,"")))];
@@ -702,6 +782,90 @@ async function admLiberar(){const t=$("adm-txt").value;const ems=[...new Set((t.
 async function admAtivo(em,ativo){if(!ativo&&!confirm("Bloquear o acesso de "+em+"?"))return;
   try{await admGravar([em],ativo);const x=_admLista.find(y=>y.email===em);if(x)x.ativo=ativo;admRender();toast(ativo?"✅ Acesso reativado":"🚫 Acesso bloqueado");}
   catch(e){toast("Não consegui salvar. Confira a internet.","err");}}
+
+
+/* v36 · cantor de referência (vira descrição de som, sem o nome) */
+function refArt(){return String(sel.ref||"").trim();}
+function semArtista(estilo,ref){if(!ref)return estilo;
+  const tirar=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+  const nomes=tirar(ref).split(/,|\/|;|\be\b|&|\bfeat\b|\bft\b|\bx\b/).map(x=>x.trim()).filter(x=>x.length>=3);
+  const pals=new Set();nomes.forEach(n=>n.split(/\s+/).forEach(w=>{if(w.length>=4)pals.add(w);}));
+  return limparEstilo(String(estilo).split(",").map(t=>t.trim()).filter(t=>{const k=tirar(t);if(!k)return false;
+    if(nomes.some(n=>k.includes(n)))return false;
+    if([...pals].some(w=>new RegExp("\\b"+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b").test(k)))return false;
+    return !/\b(style of|in the style|sounds like|like [A-Z])\b/i.test(t);}).join(", "));}
+/* v36 · Calculadora de Lucro (order bump) */
+const KIWIFY_CALC_URL=""; // ← cole aqui o link do checkout da Calculadora na Kiwify
+const CALC_PADRAO={plano:55,musmes:20,taxa:6,min:30,hora:25,marg:50,inv:20,cpc:3,fech:1.5,preco:0,meta:3000};
+const TAB_PADRAO=[
+ {t:"p",n:"Música Simples",d:"Letra personalizada + 1 música pronta",v:67},
+ {t:"p",n:"Música Completa",d:"Letra + 2 versões para escolher + capa",v:127},
+ {t:"p",n:"Música Premium",d:"Letra + 2 versões + capa + vídeo com a letra",v:197},
+ {t:"a",n:"Entrega em 24 horas",d:"",v:30},
+ {t:"a",n:"Versão extra em outro ritmo",d:"",v:25},
+ {t:"a",n:"Letra em arte para imprimir",d:"",v:15}];
+let _cv=null,_tab=null;
+function brl(v){v=isFinite(v)?v:0;const d=Math.abs(v)>=1000?0:2;return v.toLocaleString("pt-BR",{style:"currency",currency:"BRL",minimumFractionDigits:d,maximumFractionDigits:d});}
+function num(v,d=0){return (isFinite(v)?v:0).toLocaleString("pt-BR",{maximumFractionDigits:d});}
+function calcLer(){try{_cv=Object.assign({},CALC_PADRAO,JSON.parse(localStorage.getItem("rc_calc")||"{}"));}catch(e){_cv={...CALC_PADRAO};}
+  try{_tab=JSON.parse(localStorage.getItem("rc_tab")||"null");}catch(e){_tab=null;}if(!Array.isArray(_tab)||!_tab.length)_tab=JSON.parse(JSON.stringify(TAB_PADRAO));}
+function calcSalvar(){localStorage.setItem("rc_calc",JSON.stringify(_cv));localStorage.setItem("rc_tab",JSON.stringify(_tab));}
+function calcUI(){const lk=$("calc-lk");if(lk)lk.hidden=!!_calc;}
+function abrirCalc(){calcLer();
+  ["plano","musmes","taxa","min","hora","marg","inv","cpc","fech","preco","meta"].forEach(k=>{const el=$("c-"+k);el.value=_cv[k]||"";el.oninput=()=>{_cv[k]=parseFloat(String(el.value).replace(",","."))||0;calcSalvar();calcContas();};});
+  tabRender();calcContas();
+  const trav=!_calc;$("calc-trava").style.display=trav?"":"none";$("ov-calc").classList.toggle("calc-borrado",trav);
+  abrirOv("ov-calc");}
+function calcContas(){const v=_cv;
+  const taxa=v.taxa/100, marg=v.marg/100;
+  const custoIA=v.musmes>0?v.plano/v.musmes:0, custoTempo=v.min/60*v.hora, custo=custoIA+custoTempo;
+  const minimo=taxa<1?custo/(1-taxa):0;
+  const den=1-taxa-marg, sugerido=den>0.05?custo/den:NaN;
+  const sugR=isFinite(sugerido)?Math.ceil(sugerido/5)*5:NaN;
+  $("r1").innerHTML=`<div class="k"><span>Custo de cada música<br><small style="color:var(--mut)">IA ${brl(custoIA)} + seu tempo ${brl(custoTempo)}</small></span><b>${brl(custo)}</b></div>
+   <div class="k"><span>Preço mínimo (sem prejuízo)</span><b>${brl(minimo)}</b></div>
+   ${isFinite(sugerido)?`<div class="k big"><span>Preço sugerido com ${num(v.marg)}% de lucro</span><b>${brl(sugR)}</b></div>`:`<div class="msg">⚠️ Taxa + lucro passaram de 95%. Diminua o lucro desejado para calcular o preço.</div>`}`;
+  const pacs=(_tab||[]).filter(x=>x.t==="p"&&x.v>0).map(x=>x.v);const preco=v.preco>0?v.preco:(pacs.length?Math.min(...pacs):(isFinite(sugR)?sugR:minimo));
+  if(!(v.preco>0))$("c-preco").placeholder=num(preco,2);
+  const fech=Math.max(0,Math.min(10,v.fech))/10;
+  const conv=v.cpc>0?v.inv/v.cpc:0, vendasDia=conv*fech;
+  const cac=fech>0?v.cpc/fech:Infinity;
+  const recebe=preco*(1-taxa)-custoIA;
+  const lucroVenda=recebe-cac;
+  const lucroMes=lucroVenda*vendasDia*30;
+  const teto=recebe;
+  const ok=lucroVenda>0;
+  $("r2").innerHTML=`<div class="k"><span>Conversas por dia</span><b>${num(conv,1)}</b></div>
+   <div class="k"><span>Vendas por dia</span><b>${num(vendasDia,1)}</b></div>
+   <div class="k"><span>Quanto custa conseguir 1 cliente</span><b>${isFinite(cac)?brl(cac):"—"}</b></div>
+   <div class="k ${ok?"ok":"no"}"><span>Lucro por venda (já tirando o anúncio)</span><b>${isFinite(lucroVenda)?brl(lucroVenda):"—"}</b></div>
+   <div class="k big"><span>Lucro no mês (30 dias)</span><b>${isFinite(lucroMes)?brl(lucroMes):"—"}</b></div>
+   <div class="msg">${!isFinite(cac)?"Coloque quantas conversas, de cada 10, viram venda.":ok?`✅ O anúncio dá lucro. Você pode pagar <b>até ${brl(teto)}</b> para conseguir cada cliente sem ter prejuízo.`:`🚨 Assim você <b>perde dinheiro</b>. Para não ter prejuízo, cada cliente pode custar no máximo <b>${brl(teto)}</b>. Suba o preço, melhore o fechamento ou baixe o custo por conversa.`}</div>`;
+  let h="";
+  if(!ok||!isFinite(lucroVenda)){h=`<div class="msg">Primeiro deixe o anúncio com lucro (parte 2). Aí a meta aparece aqui.</div>`;}
+  else{const vendas=Math.ceil(v.meta/lucroVenda), conversas=fech>0?Math.ceil(vendas/fech):0, invest=conversas*v.cpc;
+    h=`<div class="k big"><span>Músicas para vender no mês</span><b>${num(vendas)}</b></div>
+     <div class="k"><span>Por dia (30 dias)</span><b>${num(vendas/30,1)}</b></div>
+     <div class="k"><span>Conversas no WhatsApp no mês</span><b>${num(conversas)}</b></div>
+     <div class="k"><span>Investir em anúncio no mês</span><b>${brl(invest)}</b></div>
+     <div class="k"><span>Por dia de anúncio</span><b>${brl(invest/30)}</b></div>
+     <div class="k"><span>Faturamento bruto no mês</span><b>${brl(vendas*preco)}</b></div>`;}
+  $("r3").innerHTML=h;}
+function tabRender(){const pac=_tab.map((x,i)=>[x,i]).filter(([x])=>x.t==="p"),adi=_tab.map((x,i)=>[x,i]).filter(([x])=>x.t!=="p");
+  const linha=([x,i])=>`<div class="ct-row"><input class="n" value="${esc(x.n)}" placeholder="Nome" oninput="_tab[${i}].n=this.value;calcSalvar()"><input type="number" inputmode="decimal" value="${x.v}" placeholder="R$" oninput="_tab[${i}].v=parseFloat(this.value)||0;calcSalvar()"><button class="x2" onclick="tabDel(${i})" aria-label="Tirar">✕</button>${x.t==="p"?`<input class="d" value="${esc(x.d||"")}" placeholder="O que vem incluso" oninput="_tab[${i}].d=this.value;calcSalvar()">`:""}</div>`;
+  $("c-tab").innerHTML=`<div class="ct-sep">PACOTES</div>${pac.map(linha).join("")||'<div class="hint">Nenhum pacote.</div>'}<div class="ct-sep">ADICIONAIS</div>${adi.map(linha).join("")||'<div class="hint">Nenhum adicional.</div>'}`;}
+function tabAdd(t){_tab.push(t==="p"?{t:"p",n:"Novo pacote",d:"",v:0}:{t:"a",n:"Novo adicional",d:"",v:0});calcSalvar();tabRender();}
+function tabDel(i){_tab.splice(i,1);calcSalvar();tabRender();}
+function tabPadrao(){if(!confirm("Voltar a tabela para o modelo? As suas mudanças na tabela serão perdidas."))return;_tab=JSON.parse(JSON.stringify(TAB_PADRAO));calcSalvar();tabRender();}
+function tabTexto(){const pac=_tab.filter(x=>x.t==="p"&&x.n.trim()),adi=_tab.filter(x=>x.t!=="p"&&x.n.trim());
+  let t="🎵 *Música personalizada feita para você*\n\n";
+  pac.forEach(x=>{t+=`*${x.n.trim()}* — ${brl(x.v)}\n${x.d&&x.d.trim()?"   "+x.d.trim()+"\n":""}\n`;});
+  if(adi.length){t+="*Adicionais*\n";adi.forEach(x=>{t+=`• ${x.n.trim()}: + ${brl(x.v)}\n`;});t+="\n";}
+  return t+"Qual você prefere? Me conta a história que eu começo hoje mesmo! 💛";}
+function tabWhats(){window.open("https://wa.me/?text="+encodeURIComponent(tabTexto()),"_blank");}
+function comprarCalc(){if(!KIWIFY_CALC_URL){toast("O link de compra ainda não foi configurado. Fale com o suporte.","err");return;}
+  const em=_user&&_user.email?("email="+encodeURIComponent(_user.email)):"";
+  window.open(KIWIFY_CALC_URL+(em?(KIWIFY_CALC_URL.includes("?")?"&":"?")+em:""),"_blank");}
 /* v33 · levar a chave para o outro aparelho */
 function montarMinhaChave(){const el=$("minha-chave");if(!el)return;
   el.innerHTML=chave()?`<div class="row"><button class="btn sm gold" onclick="copiar(chave(),'Chave copiada! Guarde num lugar seguro')">📋 Copiar minha chave</button><button class="btn sm" onclick="mandarChaveWhats()">💬 Mandar para mim no WhatsApp</button></div>`:"";}
@@ -790,6 +954,7 @@ function montarForm(){
   if(sel.intro===undefined)sel.intro="";chips("c-intro",INTROS,"intro");
   chips("c-genero",GENEROS,"genero");chips("c-clima",CLIMAS,"clima");chips("c-timbre",TIMBRES,"timbre");
   chips("c-ritmo",RITMOS,"ritmo");chips("c-tam",Object.entries(TAMANHOS).map(([id,v])=>({id,l:v.l})),"tam");chips("c-extras",EXTRAS,"extras",true);
+  if($("ref-art")&&document.activeElement!==$("ref-art"))$("ref-art").value=sel.ref||"";
   $("c-voz").innerHTML=[["m","Masculina"],["f","Feminina"]].map(([v,l])=>`<button class="chip${sel.voz===v?" on":""}" style="padding:12px" onclick="sel.voz='${v}';salvarSel();montarForm()">${l}</button>`).join("");
 }
 function setModo(m){modo=m;document.querySelectorAll("#modos .tab").forEach(b=>b.classList.toggle("on",b.dataset.m===m));
@@ -987,7 +1152,8 @@ ESPECIFICAÇÕES
 • Clima: ${c.l}
 • Andamento: ${ritmoL} (${bpm} BPM)
 • Voz: ${vozL}
-• Escreva SOMENTE estas partes, nesta ordem: ${unicos.join(" › ")}${secs.some(x=>/^Refrão \d/.test(x))?"\n• O refrão se repete depois, idêntico (o robô repete sozinho — não escreva as repetições).":""}
+${refArt()?`• Referência de som: o cliente quer que soe parecido com ${refArt()}. Use isso SÓ para o jeito de cantar, os instrumentos, a produção e o clima (no "suno_style", em tags técnicas descritivas). NUNCA escreva o nome do artista em lugar nenhum e não copie versos, frases ou títulos de músicas dele: a letra é 100% original.
+`:""}• Escreva SOMENTE estas partes, nesta ordem: ${unicos.join(" › ")}${secs.some(x=>/^Refrão \d/.test(x))?"\n• O refrão se repete depois, idêntico (o robô repete sozinho — não escreva as repetições).":""}
 ${titulo?`• Título obrigatório: "${titulo}"\n`:""}${sel.extras.length?`• Toques especiais: ${sel.extras.join(", ")}\n`:""}• Tamanho: ${tam.nota}
 
 MÉTODO DE ESCRITA
@@ -1003,7 +1169,7 @@ ESTILO PARA O SUNO ("suno_style")
 
 RESPOSTA: somente JSON válido, sem markdown:
 {"title":"título","subtitle":"frase curta que resume a música","key":"tom sugerido (ex.: Lá menor)","chords":"progressão (ex.: Am - F - C - G)","sections":{${unicos.map(x=>`"${x}":"versos com quebras de linha \\n"`).join(",")}},"suno_style":"tags em inglês","ajustes":["2 a 4 tópicos curtos do que foi feito/corrigido"],"observacao":"1 dica curta de teste no Suno (ex.: se o vocal atropelar, baixe o BPM para X)"}`;
-  const ctx={prompt,secs,g,c,vozL,bpm,titulo,ocasiao:ocAtivo(),intro:sel.intro||""};
+  const ctx={prompt,secs,g,c,vozL,bpm,titulo,ocasiao:ocAtivo(),intro:sel.intro||"",ref:refArt()};
   window._pedido=ctx;
   $("planob").innerHTML="";
   carregando(true,"Compondo a sua letra…");
@@ -1025,7 +1191,7 @@ function finalizarLetra(ctx,p){
     if(!p.title&&!titulo)p.title="Sem título";
     const struct=secs.filter(s=>typeof p.sections[s]==="string").concat(Object.keys(p.sections).filter(s=>!secs.includes(s)));
     atual={id:Date.now(),title:p.title||titulo||"Sem título",subtitle:p.subtitle||"",key:p.key||"",chords:p.chords||"",
-      sections:p.sections,struct,suno_style:estiloFinal(p.suno_style,ctx.ocasiao),ocasiao:ctx.ocasiao,
+      sections:p.sections,struct,suno_style:semArtista(estiloFinal(p.suno_style,ctx.ocasiao),ctx.ref),ocasiao:ctx.ocasiao,ref:ctx.ref||"",
       intro:ctx.intro,genero:g.l,generoId:g.id,clima:c.l,voz:vozL,bpm:String(bpm),data:new Date().toLocaleDateString("pt-BR"),
       ajustes:Array.isArray(p.ajustes)?p.ajustes.filter(x=>typeof x==="string").slice(0,4):[],observacao:typeof p.observacao==="string"?p.observacao:""};
     guardar(atual);$("planob").innerHTML="";render();toast("🎵 Letra pronta!");
@@ -1423,7 +1589,7 @@ $("lib-n").textContent=letras.length;
 }catch(e){}})();
 montarOcasioes();
 $("gate-logo").src=document.querySelector("img.logo").src;
-localStorage.removeItem("rc_acesso");
+localStorage.removeItem("rc_acesso");calcUI();
 if(sessaoValida())_liberado=false;else mostrarGate("entrar");
 iniciarAuth();
 </script>
